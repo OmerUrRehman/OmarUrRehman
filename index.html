@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Omar Ur Rehman, AI Developer</title>
-    <meta name="description" content="Freelance AI developer with a Computer Science degree. I build AI that spots spam, catches fraud and understands speech. Try the models on the page." />
+    <meta name="description" content="Freelance AI developer with a Computer Science degree. I build AI that spots spam, catches fraud and types spoken Urdu. Open to AI, data and software jobs." />
     <meta name="author" content="Omar Ur Rehman" />
     <meta name="theme-color" content="#2443e6" />
     <link rel="canonical" href="https://omar-ur-rehman-portfolio.vercel.app/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content="Omar Ur Rehman, AI Developer" />
-    <meta property="og:description" content="I build AI that spots spam, catches fraud and understands speech." />
+    <meta property="og:description" content="I build AI that spots spam, catches fraud and types spoken Urdu." />
     <meta property="og:url" content="https://omar-ur-rehman-portfolio.vercel.app/" />
     <meta property="og:image" content="https://omar-ur-rehman-portfolio.vercel.app/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -55,12 +55,12 @@
     <canvas class="scene" aria-hidden="true"></canvas>
 
     <main id="top">
-      <section class="hero blue" data-shape="opening" data-place="hero" data-bounce="0.02 0.06 0.8" aria-labelledby="name">
+      <section class="hero blue" data-shape="opening" data-place="hero" data-leave="phone" data-bounce="0.02 0.06 0.8" aria-labelledby="name">
         <div class="window"></div>
         <div class="over hero-text">
           <h1 id="name">Omar Ur Rehman</h1>
-          <p class="says">I build AI that <span class="keep"><button type="button" data-pick="envelope" aria-pressed="true">spots spam</button>,</span> <button type="button" data-pick="card" aria-pressed="false">catches fraud</button> and <span class="keep"><button type="button" data-pick="voice" aria-pressed="false">understands speech</button>.</span></p>
-          <p class="who">I'm a freelance AI developer with a Computer Science degree. I train models in Python, test them on data they haven't seen and turn them into software people can use.</p>
+          <p class="says">I build AI that <span class="keep"><button type="button" data-pick="envelope" aria-pressed="true">spots spam</button>,</span> <button type="button" data-pick="card" aria-pressed="false">catches fraud</button> and <span class="keep"><button type="button" data-pick="voice" aria-pressed="false">types spoken Urdu</button>.</span></p>
+          <p class="who">I'm a freelance AI developer with a Computer Science degree, open to AI, data and software jobs. I train models in Python, test them on data they haven't seen and turn them into software people can use.</p>
           <p class="actions">
             <a class="button" href="#work">See my projects</a>
             <a class="button quiet" href="/Omar-Ur-Rehman-CV.pdf" target="_blank" rel="noopener">Open my CV</a>
@@ -69,13 +69,28 @@
       </section>
 
       <div id="work">
+        <section class="list white" data-list data-shape="envelope" data-place="right" data-bounce="0.8 0.84 0.97" data-dark="0.26" data-wide aria-labelledby="list-title">
+          <div class="over column">
+            <div>
+              <h2 id="list-title">Projects</h2>
+              <ol>
+                <li><a href="#spam" class="is-shown" data-view="envelope"><b>Spam filter</b> <span>Caught 141 of 150 spam messages</span></a></li>
+                <li><a href="#fraud" data-view="card"><b>Fraud detection</b> <span>Caught 82 of 98 frauds with 3 false alarms</span></a></li>
+                <li><a href="#voice" data-view="voice"><b>Urdu voice typing</b> <span>A third fewer wrong words on my own voice</span></a></li>
+                <li><a href="#apps" data-view="phones"><b>Phone and web apps</b> <span>Goals, car records and shared expenses</span></a></li>
+                <li><a href="#game" data-view="controller"><b>3D PC game</b> <span>In development with Unity and C#</span></a></li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
         <!-- 1. Spam -->
-        <article class="spam pale" data-shape="spam" data-place="right" data-bounce="0.75 0.8 0.95" data-dark="0.3" aria-labelledby="spam-title">
+        <article class="spam pale" id="spam" data-shape="spam" data-place="right" data-leave data-bounce="0.75 0.8 0.95" data-dark="0.3" aria-labelledby="spam-title">
           <div class="window"></div>
           <div class="over column" data-spam>
             <div>
-              <h2 id="spam-title">A spam filter that's right 98.8% of the time</h2>
-              <p class="lead">I tested it on 1,115 messages it had never seen. Now try your own and see which words give it away.</p>
+              <h2 id="spam-title">A spam filter that caught 141 of 150 spam messages</h2>
+              <p class="lead">It wrongly flagged 4 of 965 normal ones. Try your own message and see which words give it away.</p>
               <div class="try">
                 <label for="message">Type a message</label>
                 <textarea id="message" rows="2" maxlength="600">Congratulations! You have won a free prize. Call now to claim your cash.</textarea>
@@ -83,9 +98,10 @@
                   <button type="button">Are we still meeting for lunch tomorrow?</button>
                   <button type="button">URGENT! Your mobile number was awarded a bonus. Text WIN to claim</button>
                 </div>
-                <p class="verdict" data-verdict aria-live="polite">Spam</p>
+                <div class="answer" aria-live="polite"><p class="verdict" data-verdict>Spam</p><p data-why>The spam words outweigh the rest.</p></div>
+                <div class="meter" data-meter aria-hidden="true" hidden><i></i><span>Normal</span><span>Spam</span></div>
                 <ul class="reasons" data-reasons aria-label="Words that mattered most"></ul>
-                <p class="note">Runs in your browser. Nothing you type is sent anywhere.</p>
+                <p class="note">Runs in your browser, and nothing you type is sent anywhere. It learned from English text messages, so it can miss other kinds, such as long emails and some bank scams.</p>
               </div>
             </div>
 
@@ -100,27 +116,24 @@
             </div>
 
             <div>
-              <h3>What the test showed</h3>
-              <dl class="scores">
-                <div><dt>spam messages caught</dt><dd>141 <span>of 150</span></dd></div>
-                <div><dt>normal messages flagged by mistake</dt><dd>4 <span>of 965</span></dd></div>
-              </dl>
-              <p>In the 3D chart, each block is one test message, placed by its real score. Blocks on the wrong side of the line are the model's mistakes.</p>
-              <p>It learned from English text messages, so long emails can still fool it.</p>
+              <h3>How I tested it</h3>
+              <p>I kept 1,115 messages away from training. Each block in the 3D chart is one of them, placed by its real score. Blocks on the wrong side of the line are mistakes: 9 missed spam messages and 4 false alarms.</p>
+              <p>That makes it right 98.8% of the time. Calling everything normal would already score 86.5%, so I judge it by the mistakes.</p>
               <p><a href="https://github.com/OmerUrRehman/Email-Spam-Detection" target="_blank" rel="noopener">See the code on GitHub</a></p>
             </div>
           </div>
         </article>
 
         <!-- 2. Fraud -->
-        <article aria-labelledby="fraud-title">
-          <section class="fraud ink" data-shape="fraud" data-place="low" data-bounce="0.03 0.04 0.18" data-dark="0.6">
+        <article id="fraud" aria-labelledby="fraud-title">
+          <section class="fraud ink" data-shape="fraud" data-place="low" data-rise data-bounce="0.03 0.04 0.18" data-dark="0.6">
             <div class="over wrap split">
               <h2 id="fraud-title">Finding the one fraud in 579 payments</h2>
               <div>
                 <p class="lead">For our final-year project, my team compared seven machine learning models on 284,807 real card payments. The best caught 82 of the 98 frauds in the test, with only 3 false alarms.</p>
-                <p class="note">The red blocks show the real rate: 5 frauds in 2,895 payments.</p>
+                <p class="actions"><a class="button" href="https://credit-card-fraud-detection-website.vercel.app/" target="_blank" rel="noopener">Explore all the payments</a></p>
               </div>
+              <p class="note">The red blocks show the real rate: 5 frauds in 2,895 payments.</p>
             </div>
           </section>
           <div class="fraud-body ink over">
@@ -158,7 +171,7 @@
         </article>
 
         <!-- 3. Speech -->
-        <article aria-labelledby="voice-title">
+        <article id="voice" aria-labelledby="voice-title">
           <section class="voice blue" data-shape="speech" data-place="right" data-bounce="0.02 0.06 0.8" data-dark="0.4">
             <div class="window"></div>
             <div class="over column">
@@ -178,11 +191,11 @@
                 </div>
                 <div>
                   <h3>More than twice as fast</h3>
-                  <p>Whisper reads 30 seconds of audio even when you speak for three. I shortened that window for short messages, which cut the wait from about 3.6 to 1.6 seconds. It cost two points of accuracy, a trade I measured before choosing it.</p>
+                  <p>Whisper reads 30 seconds of audio even when you speak for three. I shortened that window for short messages, which cut the wait from about 3.6 to 1.6 seconds. It cost two points of accuracy.</p>
                 </div>
                 <div>
-                  <h3>Small enough to carry</h3>
-                  <p>Storing the weights in 8 bits brought the model down to 264 MB.</p>
+                  <h3>264 MB on the phone</h3>
+                  <p>Storing the weights in 8 bits made the model small enough to run there.</p>
                 </div>
               </div>
             </div>
@@ -192,7 +205,7 @@
             <div class="wrap">
               <div class="split story">
                 <div>
-                  <h3 class="big">The benchmark said better. My voice said worse.</h3>
+                  <h3 class="big">Better on the public test, worse on my own voice</h3>
                   <p>My first version improved on the public test, from 37.2% of words wrong to 26.7%. On my own recordings it did worse than the original.</p>
                   <p>The likely cause was the training data. It was formal text read aloud, while people dictate short, casual messages. I added 2,900 varied clips from Mozilla Common Voice, trained again, and it beat the original on my voice by 10 points.</p>
                 </div>
@@ -223,13 +236,13 @@
                   <p class="roman" aria-live="polite" data-roman>main kal office ja raha hoon, aap kaise hain?</p>
                 </div>
               </div>
-              <p class="note">Built with Python, PyTorch, whisper.cpp and Kotlin. Voice typing works in any app today. Next I'm improving the spelling and adding a full letter keyboard.</p>
+              <p class="note">Built with Python, PyTorch, whisper.cpp and Kotlin. Still in development: next I'm improving the spelling and adding a full letter keyboard.</p>
             </div>
           </div>
         </article>
 
         <!-- 4. Apps -->
-        <article class="apps pale" data-shape="phones" data-place="right" data-bounce="0.75 0.8 0.95" data-dark="0.3" aria-labelledby="apps-title">
+        <article class="apps pale" id="apps" data-shape="phones" data-place="right" data-bounce="0.75 0.8 0.95" data-dark="0.3" aria-labelledby="apps-title">
           <div class="window"></div>
           <div class="over column">
             <div>
@@ -256,13 +269,13 @@
         </article>
 
         <!-- 5. Game -->
-        <article class="game yellow" data-shape="controller" data-place="left" data-bounce="0.95 0.62 0.05" data-dark="0.3" aria-labelledby="game-title">
+        <article class="game yellow" id="game" data-shape="controller" data-place="left" data-bounce="0.95 0.62 0.05" data-dark="0.3" aria-labelledby="game-title">
           <div class="window"></div>
           <div class="over column at-right">
             <div>
-              <h2 id="game-title">A 3D game, tested like software</h2>
-              <p class="lead">I'm developing a PC game in Unity with C#, with its own physics and worlds that are partly generated by code.</p>
-              <p>In a 30-minute stress test, a typical frame took 3.5 ms on an RTX 3050 laptop. Smooth 60 fps play allows 16.7 ms, so there is plenty of room to spare.</p>
+              <h2 id="game-title">A 3D PC game in Unity</h2>
+              <p class="lead">I'm developing it in C#, with its own physics and worlds that are partly generated by code.</p>
+              <p>In a 30-minute stress test, a typical frame took 3.5 ms on an RTX 3050 laptop. Smooth 60 fps play allows 16.7 ms.</p>
             </div>
           </div>
         </article>
@@ -313,7 +326,7 @@
         </div>
       </section>
 
-      <section class="contact blue" id="contact" data-shape="name" data-place="top" data-bounce="0.02 0.06 0.8" data-dark="0.4" aria-labelledby="contact-title">
+      <section class="contact blue" id="contact" data-shape="name" data-place="top" data-leave="phone" data-bounce="0.02 0.06 0.8" data-dark="0.4" aria-labelledby="contact-title">
         <div class="over wrap">
           <h2 id="contact-title">Looking for an AI developer?</h2>
           <p class="lead">I'm open to AI, data and software roles, and to freelance projects.</p>

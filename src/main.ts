@@ -22,12 +22,13 @@ function whenNear(element: Element, run: () => void, margin = '600px') {
 /* ---------- 3D scene ---------- */
 let stage: Stage | undefined;
 let latestScore: number | null = null;
+const hero = $('.hero');
 const picks = $$<HTMLButtonElement>('[data-pick]');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function pick(button: HTMLButtonElement) {
   for (const other of picks) other.setAttribute('aria-pressed', String(other === button));
-  stage?.setOpening(button.dataset.pick as ShapeName);
+  stage?.show(hero, button.dataset.pick as ShapeName);
 }
 
 // The text is ready first; the scene loads after it. Without WebGL the page still works.
@@ -52,12 +53,26 @@ import('./scene/stage').then(async ({ Stage }) => {
 });
 for (const button of picks) button.addEventListener('click', () => pick(button));
 
+/* ---------- project list: pointing at a project builds its shape ---------- */
+const list = $('[data-list]');
+const rows = $$<HTMLAnchorElement>('[data-view]', list);
+for (const row of rows) {
+  const view = () => {
+    for (const other of rows) other.classList.toggle('is-shown', other === row);
+    stage?.show(list, row.dataset.view as ShapeName);
+  };
+  row.addEventListener('pointerenter', view);
+  row.addEventListener('focus', view);
+}
+
 /* ---------- navigation: hides on the way down, returns on the way up ---------- */
 const nav = $('[data-nav]');
+const name = $('h1');
 let lastY = scrollY;
 const onScroll = () => {
-  const y = scrollY;
-  nav.classList.toggle('is-solid', y > innerHeight * 0.7);
+  const y = scrollY, place = name.getBoundingClientRect();
+  nav.classList.toggle('is-solid', place.top < 70 || (y > 40 && innerWidth < 960));
+  nav.classList.toggle('has-name', place.bottom < 60);
   if (Math.abs(y - lastY) > 6) {
     nav.classList.toggle('is-hidden', y > lastY && y > innerHeight * 0.7);
     lastY = y;
@@ -100,13 +115,20 @@ whenNear(converterBox, async () => {
 /* ---------- spam filter ---------- */
 const spamBox = $('[data-spam]');
 whenNear(spamBox, async () => {
-  const [{ classify }, data] = await Promise.all([import('./lib/spam'), import('./data/spam-model.json')]);
+  const [{ classify, cleanText }, data] = await Promise.all([import('./lib/spam'), import('./data/spam-model.json')]);
   const model = data.default as unknown as SpamModel;
   const input = $<HTMLTextAreaElement>('#message');
   const verdict = $('[data-verdict]');
   const reasons = $('[data-reasons]');
-  // The cleaning step replaces every number and link with one of these two words.
-  const readable: Record<string, string> = { num: 'a number', httplink: 'a link' };
+  const why = $('[data-why]');
+  const meter = $('[data-meter]');
+  // The cleaning step turns numbers into "num" and links into "httplink". Show what was typed instead.
+  const readable = (term: string) => {
+    if (/^(num)+$/.test(term)) return 'a number';
+    if (term.includes('httplink')) return 'a link';
+    if (!term.includes('num')) return term;
+    return input.value.split(/\s+/).find((word) => cleanText(word) === term)?.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') ?? term;
+  };
 
   const render = () => {
     const result = classify(input.value, model);
@@ -116,6 +138,12 @@ whenNear(spamBox, async () => {
     verdict.dataset.is = !sure ? '' : result.isSpam ? 'spam' : 'normal';
     latestScore = sure ? result.score : null;
     stage?.placeMessage(latestScore);
+    const pull = Math.sign(result.words[0]?.effect ?? 0);
+    why.textContent = !sure ? '' : result.isSpam
+      ? pull > 0 ? 'The spam words outweigh the rest.' : 'Some words look normal, but not enough to save it.'
+      : pull > 0 ? 'Some words look like spam, but not enough to cross the line.' : 'The normal words outweigh the rest.';
+    meter.hidden = !sure;
+    meter.style.setProperty('--at', `${50 + Math.max(-1, Math.min(1, result.score / 1.6)) * 50}%`);
     const top = result.words.filter((w) => Math.abs(w.effect) > 0.01).slice(0, 4);
     const largest = Math.max(...top.map((w) => Math.abs(w.effect)), 0.001);
     if (!top.length) {
@@ -129,7 +157,7 @@ whenNear(spamBox, async () => {
       const row = document.createElement('li');
       row.className = w.effect > 0 ? 'spammy' : '';
       const name = document.createElement('b');
-      name.textContent = readable[w.term] ?? w.term;
+      name.textContent = readable(w.term);
       const bar = document.createElement('i');
       bar.style.setProperty('--w', String((Math.abs(w.effect) / largest) * 100));
       const side = document.createElement('span');

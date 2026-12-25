@@ -41,7 +41,6 @@ export class Stage {
   private still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private tags: HTMLElement;
   private sections: HTMLElement[];
-  private override?: ShapeName;
 
   constructor(private canvas: HTMLCanvasElement) {
     const small = innerWidth < 760;
@@ -71,9 +70,9 @@ export class Stage {
     this.wake();
   }
 
-  /** Show another shape in the opening section. */
-  setOpening(name: ShapeName) {
-    this.override = name;
+  /** Show another shape in one section. */
+  show(section: HTMLElement, name: ShapeName) {
+    section.dataset.shape = name;
     this.wake();
   }
 
@@ -105,6 +104,7 @@ export class Stage {
   private active() {
     let best: { el: HTMLElement; rect: DOMRect } | undefined, distance = Infinity;
     for (const el of this.sections) {
+      if ('wide' in el.dataset && innerWidth < 960) continue; // no room for a shape there on phones
       const rect = el.getBoundingClientRect();
       if (rect.bottom <= 0 || rect.top >= innerHeight) continue;
       const d = Math.max(rect.top - innerHeight * 0.55, innerHeight * 0.45 - rect.bottom, 0);
@@ -141,7 +141,7 @@ export class Stage {
     if (this.still) this.leave.fill(0);
   }
 
-  private wake = () => {
+  wake = () => {
     if (this.running || document.hidden) return;
     this.running = true;
     this.last = performance.now();
@@ -160,11 +160,12 @@ export class Stage {
     const now = stamp / 1000;
 
     const { el, rect } = found;
-    const wanted = (el.dataset.shape === 'opening' ? this.override ?? 'envelope' : el.dataset.shape) as ShapeName;
+    const wanted = el.dataset.shape as ShapeName;
     if (wanted !== this.current) this.change(wanted, now);
     const first = this.fresh;
     this.adapt(elapsed);
     this.resize();
+    this.follow(el, rect, dt);
     this.move(now, first && this.still ? 1 : dt);
     const progress = Math.max(0, Math.min(1, (innerHeight * 0.5 - rect.top) / Math.max(rect.height, 1)));
     this.look(el, progress, now, dt);
@@ -244,6 +245,26 @@ export class Stage {
     }
   }
 
+  private slide = 0;
+  private carry = 0;
+  private section?: HTMLElement;
+  /**
+   * Shapes stay in place while the text scrolls past them. Where text would cross one,
+   * the shape scrolls with its section instead: data-rise on the way in, data-leave on the way out.
+   */
+  private follow(el: HTMLElement, rect: DOMRect, dt: number) {
+    const narrow = innerWidth < 960;
+    const below = narrow || 'rise' in el.dataset ? Math.max(0, rect.top) : 0;
+    const above = el.dataset.leave === 'phone' ? (narrow ? Math.max(0, -rect.top) : 0) : 'leave' in el.dataset && !narrow ? Math.max(0, innerHeight - rect.bottom) : 0;
+    const goal = ((above - below) * 2) / this.tall;
+    if (this.section !== el) {
+      this.carry = this.section && !this.still ? this.slide - goal : 0;
+      this.section = el;
+    }
+    this.carry *= 1 - ease(dt, 5);
+    this.slide = goal + this.carry;
+  }
+
   private eye: Vec3 = [0, 0, 60];
   private to: Vec3 = [0, 0, 0];
   private ray() {
@@ -256,7 +277,7 @@ export class Stage {
     const m = Math.hypot(z[0], z[2]) || 1;
     const x = [-z[2] / m, 0, z[0] / m];
     const y = [x[1] * z[2] - x[2] * z[1], x[2] * z[0] - x[0] * z[2], x[0] * z[1] - x[1] * z[0]];
-    const a = (pointer.sx - view.x) * TAN * aspect, b = (pointer.sy - view.y) * TAN;
+    const a = (pointer.sx - view.x) * TAN * aspect, b = (pointer.sy - view.y - this.slide) * TAN;
     const d = [0, 1, 2].map((k) => z[k] + x[k] * a + y[k] * b);
     const n = Math.hypot(...d);
     return { eye: this.eye, dir: d.map((q) => q / n) as Vec3, force: 1.5 };
@@ -292,7 +313,7 @@ export class Stage {
     const reach = Math.max(v.width, v.height) * 0.78;
     const light = multiply(box(reach, 1, reach * 5), lookAt([v.cx + SUN[0] * reach * 2.5, v.cy + SUN[1] * reach * 2.5, v.cz + SUN[2] * reach * 2.5], [v.cx, v.cy, v.cz]));
     this.renderer.draw(this.data, {
-      view, light, shift: [v.x, v.y], eye: this.eye, sun: SUN, bounce: v.bounce,
+      view, light, shift: [v.x, v.y + this.slide], eye: this.eye, sun: SUN, bounce: v.bounce,
       floor: [v.cx, v.floor, v.cz, reach * 1.5], dark: Number(el.dataset.dark ?? 0.34),
     });
     // Labels only show while their section fills the screen, so they never cover another one's text.
@@ -309,7 +330,7 @@ export class Stage {
       const [x, y, z] = tag.at;
       const w = m[3] * x + m[7] * y + m[11] * z + m[15];
       const sx = (m[0] * x + m[4] * y + m[8] * z + m[12]) / w + this.view.x;
-      const sy = (m[1] * x + m[5] * y + m[9] * z + m[13]) / w + this.view.y;
+      const sy = (m[1] * x + m[5] * y + m[9] * z + m[13]) / w + this.view.y + this.slide;
       if (el.textContent !== tag.text) el.textContent = tag.text;
       el.style.opacity = shown && tag.text ? '1' : '0';
       el.style.transform = `translate(${((sx + 1) / 2) * this.wide}px, ${((1 - sy) / 2) * this.tall}px) translate(-50%, -50%)`;
