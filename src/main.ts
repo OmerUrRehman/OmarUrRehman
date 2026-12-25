@@ -1,9 +1,8 @@
-import '@fontsource-variable/familjen-grotesk';
-import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/noto-nastaliq-urdu/arabic-400.css';
 import './style.css';
-import { startHero } from './hero';
-import type { Converter, Spelling } from './lib/urdu';
+import type { Stage } from './scene/stage';
+import type { ShapeName } from './scene/shapes';
 import type { SpamModel } from './lib/spam';
 
 const $ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)!;
@@ -20,7 +19,38 @@ function whenNear(element: Element, run: () => void, margin = '600px') {
   observer.observe(element);
 }
 
-startHero($<HTMLCanvasElement>('.hero-canvas'), $('.hero-caption'));
+/* ---------- 3D scene ---------- */
+let stage: Stage | undefined;
+let latestScore: number | null = null;
+const picks = $$<HTMLButtonElement>('[data-pick]');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function pick(button: HTMLButtonElement) {
+  for (const other of picks) other.setAttribute('aria-pressed', String(other === button));
+  stage?.setOpening(button.dataset.pick as ShapeName);
+}
+
+// The text is ready first; the scene loads after it. Without WebGL the page still works.
+import('./scene/stage').then(async ({ Stage }) => {
+  await document.fonts.load("800 20px 'Archivo Variable'", 'OMAR').catch(() => undefined);
+  stage = new Stage($<HTMLCanvasElement>('.scene'));
+  stage.placeMessage(latestScore);
+  pick(picks.find((button) => button.getAttribute('aria-pressed') === 'true')!);
+  stage.prepare();
+  if (calm) return;
+  // Go through the three once or twice, then rest. Choosing one stops it.
+  let turns = 0;
+  const cycle = setInterval(() => {
+    if (document.hidden || scrollY > innerHeight * 0.5) return;
+    pick(picks[++turns % picks.length]);
+    if (turns >= 6) clearInterval(cycle);
+  }, 4600);
+  for (const button of picks) button.addEventListener('click', () => clearInterval(cycle));
+}).catch((error) => {
+  console.info('3D scene is off:', error.message);
+  document.documentElement.classList.add('flat'); // still pictures instead
+});
+for (const button of picks) button.addEventListener('click', () => pick(button));
 
 /* ---------- navigation: hides on the way down, returns on the way up ---------- */
 const nav = $('[data-nav]');
@@ -47,46 +77,23 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 /* ---------- Urdu converter ---------- */
 const converterBox = $('[data-converter]');
 whenNear(converterBox, async () => {
-  const [{ Converter }, dictionary, exact, english] = await Promise.all([
+  const [{ Converter }, dictionary, english] = await Promise.all([
     import('./lib/urdu'),
     import('./data/dictionary.tsv?raw'),
-    import('./data/dictionary_exact.tsv?raw'),
     import('./data/english_words.tsv?raw'),
   ]);
-  const converters: Record<Spelling, Converter> = {
-    short: new Converter([dictionary.default], english.default, 'short'),
-    exact: new Converter([dictionary.default, exact.default], english.default, 'exact'),
-  };
+  const converter = new Converter([dictionary.default], english.default, 'short');
   const input = $<HTMLTextAreaElement>('#urdu');
   const output = $('[data-roman]');
-  let spelling: Spelling = 'short';
-
+  const chips = $$('.chips button', converterBox);
   const render = () => {
-    const { pieces } = converters[spelling].convert(input.value);
-    if (!pieces.some((piece) => piece.source !== 'other')) {
-      output.textContent = input.value.trim() ? 'Type in Urdu script, or pick a sentence.' : '';
-      return;
-    }
-    output.replaceChildren(...pieces.map((piece) => {
-      if (piece.source === 'other') return document.createTextNode(piece.text);
-      const word = document.createElement('span');
-      word.textContent = piece.text;
-      word.dataset.source = piece.source;
-      return word;
-    }));
+    const { pieces } = converter.convert(input.value);
+    const known = pieces.some((piece) => piece.source !== 'other');
+    output.textContent = known ? pieces.map((piece) => piece.text).join('') : input.value.trim() ? 'Type in Urdu script, or pick a sentence.' : '';
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.urdu === input.value));
   };
   input.addEventListener('input', render);
-  for (const chip of $$('.chips button', converterBox)) {
-    chip.addEventListener('click', () => { input.value = chip.textContent!; render(); });
-  }
-  const toggles = $$('[data-spelling]', converterBox);
-  for (const button of toggles) {
-    button.addEventListener('click', () => {
-      spelling = button.dataset.spelling as Spelling;
-      for (const other of toggles) other.setAttribute('aria-pressed', String(other === button));
-      render();
-    });
-  }
+  for (const chip of chips) chip.addEventListener('click', () => { input.value = chip.dataset.urdu!; render(); });
   render();
 });
 
@@ -96,8 +103,7 @@ whenNear(spamBox, async () => {
   const [{ classify }, data] = await Promise.all([import('./lib/spam'), import('./data/spam-model.json')]);
   const model = data.default as unknown as SpamModel;
   const input = $<HTMLTextAreaElement>('#message');
-  const word = $('.verdict-word', spamBox);
-  const dot = $('.scale i', spamBox);
+  const verdict = $('[data-verdict]');
   const reasons = $('[data-reasons]');
   // The cleaning step replaces every number and link with one of these two words.
   const readable: Record<string, string> = { num: 'a number', httplink: 'a link' };
@@ -105,10 +111,12 @@ whenNear(spamBox, async () => {
   const render = () => {
     const result = classify(input.value, model);
     const empty = !input.value.trim();
-    word.textContent = empty ? 'Waiting' : result.known === 0 ? 'Not sure' : result.isSpam ? 'Spam' : 'Normal';
-    dot.style.setProperty('--at', `${empty || !result.known ? 50 : 50 + 47 * Math.tanh(result.score / 1.6)}%`);
-    dot.style.setProperty('--dot', result.isSpam && result.known ? 'var(--signal)' : '#1f8f6d');
-    const top = result.words.filter((w) => Math.abs(w.effect) > 0.01).slice(0, 5);
+    const sure = !empty && result.known > 0;
+    verdict.textContent = empty ? 'Waiting' : !sure ? 'Not sure' : result.isSpam ? 'Spam' : 'Normal';
+    verdict.dataset.is = !sure ? '' : result.isSpam ? 'spam' : 'normal';
+    latestScore = sure ? result.score : null;
+    stage?.placeMessage(latestScore);
+    const top = result.words.filter((w) => Math.abs(w.effect) > 0.01).slice(0, 4);
     const largest = Math.max(...top.map((w) => Math.abs(w.effect)), 0.001);
     if (!top.length) {
       const none = document.createElement('li');
@@ -137,26 +145,3 @@ whenNear(spamBox, async () => {
   render();
 });
 
-/* ---------- Drift pictures ---------- */
-const stage = $('[data-gallery]');
-const places = $$('[data-shot]');
-const source = (name: string) => `/drift/${name}.webp`;
-whenNear(stage, () => { for (const place of places) new Image().src = source(place.dataset.shot!); });
-let request = 0;
-for (const place of places) {
-  place.addEventListener('click', async () => {
-    const mine = ++request;
-    for (const other of places) other.setAttribute('aria-pressed', String(other === place));
-    const next = new Image(1600, 762);
-    next.src = source(place.dataset.shot!);
-    next.alt = place.dataset.alt!;
-    await next.decode().catch(() => undefined);
-    if (mine !== request) return;
-    const previous = $$('img', stage);
-    next.className = 'is-entering';
-    stage.append(next);
-    next.getBoundingClientRect(); // start the fade from fully transparent
-    next.className = '';
-    setTimeout(() => previous.forEach((image) => image.remove()), 650);
-  });
-}
