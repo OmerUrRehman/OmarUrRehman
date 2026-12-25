@@ -79,7 +79,7 @@ p { text-wrap: pretty; }
 
 /* ---------- opening ---------- */
 .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
-.hero-text { width: min(54rem, 56%); padding: 6rem 0 clamp(2rem, 6vh, 4rem); margin-left: max(var(--gutter), calc((100vw - 90rem) / 2 + var(--gutter))); }
+.hero-text { width: min(54rem, 56%); padding: 6rem 0 clamp(2rem, 6vh, 4rem) var(--gutter); }
 h1 { font-size: clamp(3.4rem, min(9vw, 17vh), 10rem); font-weight: 800; font-stretch: 116%; line-height: 0.84; letter-spacing: -0.055em; margin-left: -0.05em; }
 .says { font-size: clamp(1.6rem, min(2.5vw, 5vh), 2.75rem); font-weight: 600; max-width: 45vw; line-height: 1.18; letter-spacing: -0.025em; margin-top: clamp(1.5rem, 4.5vh, 3rem); text-wrap: balance; }
 .keep { white-space: nowrap; }
@@ -207,7 +207,7 @@ footer { background: var(--ink); color: #cfd8ff; padding-block: 1.4rem; font-siz
 @media (max-width: 59.99rem) {
   .window { display: block; height: 62vh; height: 62svh; }
   .hero .window { height: 44vh; height: 44svh; flex: 1 0 auto; }
-  .hero-text { width: auto; margin: 0; padding: 0 var(--gutter) 2rem; }
+  .hero-text { width: auto; padding: 0 var(--gutter) 2rem; }
   h1 { font-size: clamp(3.1rem, 15.6vw, 7.5rem); }
   .column, .column.at-right { width: auto; margin: 0; padding: 2.75rem var(--gutter) var(--space); gap: 3.5rem; background: inherit; }
   .column > :first-child, .game .column > :first-child { min-height: 0; }
