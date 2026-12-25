@@ -1,0 +1,304 @@
+# English words written in Urdu script -> English spelling. Edit freely; no code changes needed.
+# One entry per line: Urdu script <TAB> English spelling
+# The same English word can have several lines, one for each way Whisper might write it.
+# A phrase is allowed: put single spaces between its words on both sides.
+# A word must not also be in dictionary.tsv (the program refuses to start if it is).
+# Lines starting with # are ignored.
+#
+# These were chosen from everyday chat vocabulary, NOT from the FLEURS test text,
+# so that the test scores stay honest. Do not copy words from test sentences into this file.
+
+# Greetings and politeness
+ہیلو	hello
+بائے	bye
+سوری	sorry
+تھینکس	thanks
+تھینک یو	thank you
+پلیز	please
+اوکے	ok
+او کے	ok
+ویلکم	welcome
+گڈ	good
+مارننگ	morning
+گڈ مارننگ	good morning
+گڈ نائٹ	good night
+گڈ ایوننگ	good evening
+ہیپی	happy
+برتھ ڈے	birthday
+ہیپی برتھ ڈے	happy birthday
+ہیپی برتھڈے	happy birthday
+ویری گڈ	very good
+ویری	very
+ایکسکیوز می	excuse me
+ایکچولی	actually
+بیسٹ	best
+سپر	super
+پرفیکٹ	perfect
+فائن	fine
+سیم	same
+ریڈی	ready
+
+# Phones and messaging
+فون	phone
+میسج	message
+میسیج	message
+مسیج	message
+میسجز	messages
+کال	call
+کالز	calls
+ویڈیو	video
+ویڈیوز	videos
+آڈیو	audio
+موبائل	mobile
+نمبر	number
+نمبرز	numbers
+واٹس ایپ	WhatsApp
+واٹس اپ	WhatsApp
+واٹسایپ	WhatsApp
+فیس بک	Facebook
+فیسبک	Facebook
+انسٹاگرام	Instagram
+یوٹیوب	YouTube
+گوگل	Google
+ٹویٹر	Twitter
+ٹک ٹاک	TikTok
+ای میل	email
+ایمیل	email
+انٹرنیٹ	internet
+نیٹ	net
+وائی فائی	wifi
+ڈیٹا	data
+ایپ	app
+ایپس	apps
+ایپلیکیشن	application
+سافٹ ویئر	software
+سافٹ وئیر	software
+کمپیوٹر	computer
+لیپ ٹاپ	laptop
+ٹیبلٹ	tablet
+چارجر	charger
+بیٹری	battery
+سکرین	screen
+اسکرین	screen
+سیٹنگ	setting
+سیٹنگز	settings
+پاسورڈ	password
+پاس ورڈ	password
+لنک	link
+فائل	file
+فوٹو	photo
+سیلفی	selfie
+سٹیٹس	status
+اسٹیٹس	status
+گروپ	group
+چیٹ	chat
+ٹائپ	type
+شیئر	share
+سینڈ	send
+ڈاؤن لوڈ	download
+اپ لوڈ	upload
+آن لائن	online
+آف لائن	offline
+ریپلائی	reply
+فارورڈ	forward
+ڈیلیٹ	delete
+سیو	save
+اپڈیٹ	update
+اپ ڈیٹ	update
+لاگ ان	login
+اکاؤنٹ	account
+ٹیکسٹ	text
+وائس	voice
+وائس نوٹ	voice note
+ریکارڈ	record
+ریکارڈنگ	recording
+بلاک	block
+لائک	like
+کمنٹ	comment
+فالو	follow
+سبسکرائب	subscribe
+چینل	channel
+
+# Work and study
+میٹنگ	meeting
+آفس	office
+آفیسر	officer
+مینیجر	manager
+مینجر	manager
+ٹیم	team
+ٹیم ورک	teamwork
+پروجیکٹ	project
+پراجیکٹ	project
+رپورٹ	report
+ڈیڈ لائن	deadline
+پریزنٹیشن	presentation
+کلاس	class
+کلاسز	classes
+ٹیسٹ	test
+ایگزام	exam
+پیپر	paper
+رزلٹ	result
+اسائنمنٹ	assignment
+ہوم ورک	homework
+لیکچر	lecture
+یونیورسٹی	university
+کالج	college
+سکول	school
+اسکول	school
+ٹیچر	teacher
+سٹوڈنٹ	student
+اسٹوڈنٹ	student
+ڈگری	degree
+کورس	course
+ٹریننگ	training
+انٹرویو	interview
+جاب	job
+سیلری	salary
+بزنس	business
+کمپنی	company
+آرڈر	order
+پروڈکٹ	product
+سروس	service
+سپورٹ	support
+ڈیزائن	design
+سائٹ	site
+ویب سائٹ	website
+سسٹم	system
+پروگرام	program
+ٹارگٹ	target
+پلان	plan
+پوائنٹ	point
+ایڈمن	admin
+بجٹ	budget
+اپائنٹمنٹ	appointment
+شیڈول	schedule
+ریمائنڈر	reminder
+الارم	alarm
+کیلنڈر	calendar
+ٹائم	time
+ٹائمنگ	timing
+منٹ	minute
+منٹس	minutes
+سیکنڈ	second
+ویک اینڈ	weekend
+ڈیٹ	date
+
+# Money and shopping
+کیش	cash
+بینک	bank
+اے ٹی ایم	ATM
+کارڈ	card
+کریڈٹ	credit
+ڈالر	dollar
+ڈالرز	dollars
+پاؤنڈ	pound
+پرسنٹ	percent
+سیل	sale
+ڈسکاؤنٹ	discount
+آفر	offer
+پیکج	package
+پرائس	price
+ریٹ	rate
+پروفٹ	profit
+شاپنگ	shopping
+ڈریس	dress
+سائز	size
+کلر	colour
+گفٹ	gift
+پارٹی	party
+
+# Travel and places
+ٹیکسی	taxi
+ٹرین	train
+فلائٹ	flight
+ایئرپورٹ	airport
+ہوٹل	hotel
+ریسٹورنٹ	restaurant
+پارک	park
+سٹاپ	stop
+روڈ	road
+سٹیشن	station
+ہسپتال	hospital
+کلینک	clinic
+ڈاکٹر	doctor
+نرس	nurse
+فارمیسی	pharmacy
+ایمبولینس	ambulance
+ایمرجنسی	emergency
+پولیس	police
+لوکیشن	location
+میپ	map
+پیٹرول	petrol
+گیس	gas
+بائیک	bike
+ڈرائیور	driver
+ٹریفک	traffic
+سگنل	signal
+لائسنس	licence
+ٹکٹ	ticket
+بکنگ	booking
+پارکنگ	parking
+
+# Food
+پیزا	pizza
+برگر	burger
+بسکٹ	biscuit
+چاکلیٹ	chocolate
+آئس کریم	ice cream
+کیک	cake
+جوس	juice
+سینڈوچ	sandwich
+ڈنر	dinner
+لنچ	lunch
+بریک فاسٹ	breakfast
+مینیو	menu
+ڈیلیوری	delivery
+
+# Everyday English
+پرابلم	problem
+ٹینشن	tension
+سیریس	serious
+فری	free
+بزی	busy
+فٹ	fit
+سرپرائز	surprise
+فنکشن	function
+ریسپانس	response
+اپروول	approval
+آپشن	option
+سلیکٹ	select
+چیک	check
+کنفرم	confirm
+کنفرمیشن	confirmation
+کینسل	cancel
+اوپن	open
+سٹارٹ	start
+اسٹارٹ	start
+ٹوٹل	total
+ویٹ	wait
+ہولڈ	hold
+ہیلپ	help
+ٹرائی	try
+ٹاپ	top
+
+# Sport
+کرکٹ	cricket
+میچ	match
+وکٹ	wicket
+رنز	runs
+سکور	score
+ٹورنامنٹ	tournament
+فٹبال	football
+گراؤنڈ	ground
+پلیئر	player
+کوچ	coach
+
+# English words that are frequent in the FLEURS training text (not the test text).
+ویب	web
+لائن	line
+میٹر	meter
+کلومیٹر	kilometer
+ملین	million
+اسٹیشن	station
+بلب	bulb
+اولمپک	Olympic

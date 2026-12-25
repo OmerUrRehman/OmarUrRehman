@@ -1,20 +1,25 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Omar Ur Rehman: portfolio
 
-# Run and deploy your AI Studio app
+Live at https://omar-ur-rehman-portfolio.vercel.app
 
-This contains everything you need to run your app locally.
+A static site built with Vite and TypeScript, with no UI framework. All the text is in `index.html`, so it can be read without JavaScript. Two models run in the browser:
 
-View your app in AI Studio: https://ai.studio/apps/073edd32-0375-4777-913c-b71aa2dfd1c1
+- **Spam filter** (`src/lib/spam.ts`): the TF-IDF and linear SVM pipeline from [Email-Spam-Detection](https://github.com/OmerUrRehman/Email-Spam-Detection), exported from scikit-learn.
+- **Urdu to Roman Urdu converter** (`src/lib/urdu.ts`): a port of the Python converter used by my voice keyboard.
 
-## Run Locally
+The hero animation (`src/hero.ts`) is plain WebGL.
 
-**Prerequisites:**  Node.js
+## Run it
 
+```
+npm install
+npm run dev
+npm test
+npm run build
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+`tests/parity.ts` compares both models with their Python originals. Its fixtures contain private test sentences and are not in the repository.
+
+## Credits
+
+Speech and word data: Google FLEURS (CC BY 4.0) and Mozilla Common Voice. Spam data: SMS Spam Collection. Fonts: Familjen Grotesk, Instrument Sans and Noto Nastaliq Urdu (SIL Open Font License).

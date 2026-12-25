@@ -2,13 +2,315 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Omar Ur Rehman</title>
-    <link rel="preload" href="/hand.png" as="image" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Omar Ur Rehman, AI Developer</title>
+    <meta name="description" content="AI developer and Computer Science graduate. Speech recognition, text classification and data projects in Python, Kotlin and TypeScript, with models you can try on the page." />
+    <meta name="author" content="Omar Ur Rehman" />
+    <meta name="theme-color" content="#0c211c" />
+    <link rel="canonical" href="https://omar-ur-rehman-portfolio.vercel.app/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Omar Ur Rehman, AI Developer" />
+    <meta property="og:description" content="Speech, text and data models that run in real software. Try two of them on the page." />
+    <meta property="og:url" content="https://omar-ur-rehman-portfolio.vercel.app/" />
+    <meta property="og:image" content="https://omar-ur-rehman-portfolio.vercel.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "dateModified": "2026-12-25",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Omar Ur Rehman",
+          "jobTitle": "AI Developer",
+          "url": "https://omar-ur-rehman-portfolio.vercel.app/",
+          "email": "mailto:omerurrehman123@gmail.com",
+          "sameAs": ["https://github.com/OmerUrRehman"],
+          "alumniOf": { "@type": "CollegeOrUniversity", "name": "DHA Suffa University" },
+          "hasCredential": {
+            "@type": "EducationalOccupationalCredential",
+            "credentialCategory": "degree",
+            "name": "Bachelor of Science in Computer Science"
+          },
+          "knowsAbout": ["Python", "Machine Learning", "Speech Recognition", "Text Classification", "scikit-learn", "Kotlin", "SQL", "Workflow Automation", "Data Analysis"]
+        }
+      }
+    </script>
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <header class="nav" data-nav>
+      <a class="nav-name" href="#top">Omar Ur Rehman</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+        <a class="nav-cv" href="/Omar-Ur-Rehman-CV.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="name">
+        <canvas class="hero-canvas" aria-hidden="true"></canvas>
+        <p class="hero-caption">A sound becomes <span lang="ur" dir="rtl">آواز</span>, then <em>awaaz</em>. It means voice.</p>
+        <div class="hero-text">
+          <h1 id="name">Omar Ur Rehman</h1>
+          <div class="hero-side">
+            <p>AI developer. I turn machine learning models into software people can use, from speech recognition that works offline on a phone to a spam filter you can test on this page.</p>
+            <p class="actions">
+              <a class="button" href="#work">See the work</a>
+              <a class="button button-quiet" href="/Omar-Ur-Rehman-CV.pdf" target="_blank" rel="noopener">Open my CV</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div id="work">
+        <!-- 1. Voice keyboard -->
+        <article class="voice" aria-labelledby="voice-title">
+          <div class="wrap">
+            <header class="project-head">
+              <h2 id="voice-title">A voice keyboard for Roman Urdu</h2>
+              <p class="lead">Many Urdu speakers chat in Latin letters. This Android keyboard turns speech into that spelling, and no audio leaves the phone.</p>
+            </header>
+
+            <div class="converter" data-converter>
+              <div class="converter-in">
+                <label for="urdu">Urdu in</label>
+                <textarea id="urdu" lang="ur" dir="rtl" rows="2" maxlength="280" spellcheck="false">میں کل آفس جا رہا ہوں، آپ کیسے ہیں؟</textarea>
+                <div class="chips" role="group" aria-label="Example sentences">
+                  <button type="button" lang="ur" dir="rtl">مجھے کل میٹنگ کا وقت بتا دیں</button>
+                  <button type="button" lang="ur" dir="rtl">آج موسم بہت اچھا ہے</button>
+                  <button type="button" lang="ur" dir="rtl">تھینک یو، میں گھر پہنچ گیا ہوں</button>
+                </div>
+              </div>
+              <div class="converter-out">
+                <div class="out-head">
+                  <h3>Roman Urdu out</h3>
+                  <div class="toggle" role="group" aria-label="Spelling style">
+                    <button type="button" data-spelling="short" aria-pressed="true">Chat spelling</button>
+                    <button type="button" data-spelling="exact" aria-pressed="false">As pronounced</button>
+                  </div>
+                </div>
+                <p class="roman" aria-live="polite" data-roman>main kal office ja raha hoon, aap kaise hain?</p>
+                <ul class="key">
+                  <li data-source="dictionary">From my spelling dictionary</li>
+                  <li data-source="english">English word recognised</li>
+                  <li data-source="rules">Guessed by letter rules</li>
+                </ul>
+              </div>
+              <p class="note">This is the keyboard's converter running in your browser. The speech model itself runs on the phone.</p>
+            </div>
+
+            <div class="voice-story">
+              <div>
+                <h3>Better on the benchmark, worse on my voice</h3>
+                <p>I fine-tuned OpenAI's Whisper small with LoRA on a laptop GPU. On a public test set, words wrong dropped from 37.2% to 26.7%. Then I tested it on 61 everyday sentences recorded in my own voice, and it did worse than the original.</p>
+                <p>The training clips were people reading formal text, and I talk in short chat sentences. Adding 2,900 clips from Mozilla Common Voice fixed it.</p>
+              </div>
+              <figure class="bars" data-bars>
+                <figcaption>Words wrong on my own recordings, lower is better</figcaption>
+                <dl>
+                  <div style="--v: 32"><dt>Whisper small, original</dt><dd><i></i><span>32.0%</span></dd></div>
+                  <div style="--v: 37.2"><dt>First fine-tune</dt><dd><i></i><span>37.2%</span></dd></div>
+                  <div class="best" style="--v: 21.8"><dt>Second fine-tune</dt><dd><i></i><span>21.8%</span></dd></div>
+                </dl>
+                <p>61 sentences, one speaker. Urdu script, before conversion to Roman.</p>
+              </figure>
+            </div>
+
+            <div class="facts">
+              <p><strong>On the phone</strong> A 264 MB model answers a short message in about 1.6 seconds on a Nothing Phone (1). The app has no internet permission.</p>
+              <p><strong>Still to fix</strong> About 36% of the final Roman words differ from how I would type them. Voice typing works in any app; a full letter keyboard is next.</p>
+              <p><strong>Built with</strong> Python, PyTorch, Whisper, LoRA, whisper.cpp and Kotlin, using Claude Code as a coding agent. I set the goals, recorded the test audio, typed the correct spellings and decided what was good enough.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Spam -->
+        <article class="spam" aria-labelledby="spam-title">
+          <div class="wrap spam-grid">
+            <div>
+              <h2 id="spam-title">A spam filter you can argue with</h2>
+              <p class="lead">Type a message and see the decision, and the words that caused it.</p>
+              <p>It cleans the text, weighs each word with TF-IDF and classifies it with a linear support vector machine. I tuned 18 combinations of settings with grid search.</p>
+              <p>On 1,115 messages it had never seen, it was right 98.8% of the time. It caught 141 of 150 spam messages and wrongly flagged 4 of 965 normal ones.</p>
+              <p>It learned from a public set of English text messages, so long emails and new kinds of scams can fool it.</p>
+              <p><a href="https://github.com/OmerUrRehman/Email-Spam-Detection" target="_blank" rel="noopener">See the notebooks on GitHub</a></p>
+            </div>
+            <div class="spam-demo" data-spam>
+              <label for="message">Your message</label>
+              <textarea id="message" rows="4" maxlength="600">Congratulations! You have won a free prize. Call now to claim your cash.</textarea>
+              <div class="chips" role="group" aria-label="Example messages">
+                <button type="button">Are we still meeting for lunch tomorrow?</button>
+                <button type="button">URGENT! Your mobile number was awarded a bonus. Text WIN to claim</button>
+                <button type="button">Can you call me when you get home?</button>
+              </div>
+              <div class="verdict" data-verdict aria-live="polite">
+                <p class="verdict-word">Spam</p>
+                <div class="scale" aria-hidden="true"><span>Normal</span><div><i></i></div><span>Spam</span></div>
+              </div>
+              <ul class="reasons" data-reasons aria-label="Words that mattered most"></ul>
+              <p class="note">Runs in your browser. Nothing you type is sent anywhere.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Fraud -->
+        <article class="fraud" aria-labelledby="fraud-title">
+          <div class="wrap">
+            <header class="project-head">
+              <h2 id="fraud-title">Why 99.9% accuracy can miss 4 in 10 frauds</h2>
+              <p class="lead">Our final-year research project compared machine learning models on 284,807 real card transactions. Only 492 were fraud.</p>
+            </header>
+            <div class="fraud-grid">
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Model comparison">
+                <table data-bars>
+                  <caption>Results on 56,962 held-out transactions with 98 frauds, no resampling</caption>
+                  <thead>
+                    <tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Frauds caught</th><th scope="col">Real alarms</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr class="best"><th scope="row">XGBoost</th><td>99.96%</td><td class="bar" style="--v: 81"><i></i><span>81%</span></td><td>98%</td></tr>
+                    <tr><th scope="row">Random forest</th><td>99.96%</td><td class="bar" style="--v: 78"><i></i><span>78%</span></td><td>97%</td></tr>
+                    <tr><th scope="row">Decision tree</th><td>99.92%</td><td class="bar" style="--v: 80"><i></i><span>80%</span></td><td>74%</td></tr>
+                    <tr><th scope="row">K-nearest neighbours</th><td>99.93%</td><td class="bar" style="--v: 63"><i></i><span>63%</span></td><td>97%</td></tr>
+                    <tr><th scope="row">Logistic regression</th><td>99.91%</td><td class="bar" style="--v: 58"><i></i><span>58%</span></td><td>84%</td></tr>
+                    <tr><th scope="row">Naive Bayes</th><td>97.76%</td><td class="bar" style="--v: 82"><i></i><span>82%</span></td><td>6%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="fraud-text">
+                <p>Fraud is so rare that a model can call everything normal and still score 99.8%. Accuracy hides the failure, so the useful questions are how much fraud is caught and how many alarms are false.</p>
+                <p>Naive Bayes catches as much fraud as XGBoost, but 94 of every 100 alarms are wrong.</p>
+                <p>We also tested undersampling, oversampling and SMOTE. Several of the last two sets of scores look close to perfect, but the extra fraud examples were made before the data was split, so I don't quote them here.</p>
+                <p class="credit">A team of four at DHA Suffa University, 2023 to 2024. The comparison builds on an open notebook by Abhishek Thapa. We added a LightGBM model and wrote the paper.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Drift -->
+        <article class="drift" aria-labelledby="drift-title">
+          <div class="drift-stage" data-gallery>
+            <img src="/drift/city.webp" width="1600" height="762" alt="In-game view of a car on a city highway at sunset" loading="lazy" />
+          </div>
+          <div class="wrap drift-text">
+            <div class="places" role="group" aria-label="Choose a map">
+              <button type="button" data-shot="city" data-alt="In-game view of a car on a city highway at sunset" aria-pressed="true">City</button>
+              <button type="button" data-shot="bridge" data-alt="In-game view of a suspension bridge over the sea with traffic" aria-pressed="false">Bridge</button>
+              <button type="button" data-shot="night" data-alt="In-game view of the city highway at night" aria-pressed="false">Night</button>
+              <button type="button" data-shot="sakura" data-alt="In-game view of a road lined with pink cherry trees" aria-pressed="false">Sakura</button>
+              <button type="button" data-shot="canyon" data-alt="In-game view of a desert canyon road" aria-pressed="false">Canyon</button>
+              <button type="button" data-shot="village" data-alt="In-game view of a mountain village road" aria-pressed="false">Village</button>
+            </div>
+            <div class="drift-cols">
+              <h2 id="drift-title">Drift, a driving game in Unity</h2>
+              <div>
+                <p>A PC game I'm developing in Unity 6 with C#. It has its own tyre and suspension handling, endless and hand-planned roads, traffic, weather and a garage where parts change how the car drives.</p>
+                <p>I test it like software. The highway map ran for 30 minutes in heavy traffic at a median of 3.5 ms per frame on an RTX 3050 laptop, with no frame slower than 17 ms.</p>
+                <p class="credit">In development with Claude Code as a coding agent. It uses a mix of generated, licensed and free third-party art. Pictures are from development builds.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Smaller projects -->
+        <section class="more" aria-labelledby="more-title">
+          <div class="wrap">
+            <h2 id="more-title">Smaller things I've made</h2>
+            <ul>
+              <li>
+                <h3>Momentum</h3>
+                <p>An Android goal tracker with daily check-ins, progress photos and reminders. <a href="https://github.com/OmerUrRehman/APK" target="_blank" rel="noopener">Get the app file</a></p>
+                <span>Kotlin, Jetpack Compose, Room</span>
+              </li>
+              <li>
+                <h3>CarTrack</h3>
+                <p>An Android service log for your cars: oil changes, mileage trends, maintenance tasks, reminders and CSV export.</p>
+                <span>Kotlin, Jetpack Compose, Room</span>
+              </li>
+              <li>
+                <h3>SplitApp</h3>
+                <p>A private shared-expenses app for friends. I took the open-source ShareTab project and extended it with friends, repeating bills, budgets and CSV import.</p>
+                <span>TypeScript, Next.js, Prisma, PostgreSQL</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <section class="experience" id="experience" aria-labelledby="exp-title">
+        <div class="wrap">
+          <h2 id="exp-title">Experience and education</h2>
+          <ol class="timeline">
+            <li>
+              <p class="when">2024 to now</p>
+              <div>
+                <h3>Freelance AI developer, Fiverr</h3>
+                <p>I debug client code in Python, Java and C++, set up AI workflows that automate data processing, and use prompt engineering to produce visual assets.</p>
+              </div>
+            </li>
+            <li>
+              <p class="when">Jul to Sep 2023</p>
+              <div>
+                <h3>Data analytics intern, Cnergyico (BYCO)</h3>
+                <p>I organised large datasets in the company's data warehouse and maintained corporate web pages with HTML, CSS and WordPress.</p>
+              </div>
+            </li>
+            <li>
+              <p class="when">2020 to 2024</p>
+              <div>
+                <h3>BSc Computer Science, DHA Suffa University</h3>
+                <p>Final-year project on credit card fraud detection with machine learning.</p>
+              </div>
+            </li>
+            <li>
+              <p class="when">2019</p>
+              <div>
+                <h3>O-level and Intermediate, Pakistan International School Jeddah</h3>
+                <p>Science subjects.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="skills">
+            <h2>What I work with</h2>
+            <dl>
+              <div><dt>AI and data</dt><dd>Python, scikit-learn, pandas, PyTorch, Whisper fine-tuning, model evaluation, Power BI, Excel</dd></div>
+              <div><dt>Languages</dt><dd>Python, Kotlin, Java, C++, C#, SQL, JavaScript and TypeScript, HTML and CSS</dd></div>
+              <div><dt>Apps and web</dt><dd>Android Studio, Jetpack Compose, MySQL, WordPress, Unity</dd></div>
+              <div><dt>AI tools</dt><dd>Claude Code, prompt engineering, workflow automation</dd></div>
+              <div><dt>Also</dt><dd>Git, DaVinci Resolve and Lightroom for video and colour. English, IELTS 7.0</dd></div>
+            </dl>
+          </div>
+
+          <aside class="with-ai">
+            <h2>How I use AI to build</h2>
+            <p>I use coding agents such as Claude Code on most of my recent projects. They write code quickly. My job is deciding what to build, measuring whether it works and catching results that look too good.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="wrap">
+          <h2 id="contact-title">Have something that needs building?</h2>
+          <p>I'm open to AI, data and software roles, and to freelance projects.</p>
+          <a class="mail" href="mailto:omerurrehman123@gmail.com">omerurrehman123@gmail.com</a>
+          <ul>
+            <li><a href="tel:+923321305958">+92 332 1305958</a></li>
+            <li><a href="https://github.com/OmerUrRehman" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="/Omar-Ur-Rehman-CV.pdf" target="_blank" rel="noopener">CV (PDF)</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="wrap">Speech data: Google FLEURS (CC BY 4.0) and Mozilla Common Voice. Spam data: SMS Spam Collection.</p>
+    </footer>
   </body>
 </html>
-
