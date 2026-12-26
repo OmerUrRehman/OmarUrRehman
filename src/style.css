@@ -17,7 +17,7 @@
   --a: #ee4d33;
   --d: Rakkas, 'Rockwell Extra Bold', serif;
   --g: clamp(20px, 3.4vw, 56px);
-  --sh: 0 0 12px #0b0b0c, 0 0 34px #0b0b0c, 0 0 60px #0b0b0c;
+  --sh: 0 0 5px #0b0b0c;
 }
 * {
   box-sizing: border-box;
@@ -51,6 +51,25 @@ canvas {
   width: 100%;
   height: 100%;
   display: block;
+}
+#pics,
+#pics div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#pics div {
+  will-change: transform;
+}
+#pics img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  max-width: none;
+}
+[hidden] {
+  display: none !important;
 }
 main {
   position: absolute;
@@ -299,6 +318,35 @@ button:hover,
 .low button {
   flex: none;
   text-shadow: none;
+}
+/* a soft dark patch behind text that lies on wool. Wide text shadows did this before, but they are slow to draw */
+section:is([data-s='hero'], [data-s='spam'], [data-s='voice'], [data-s='open'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+[data-s='hero']::before {
+  background: radial-gradient(ellipse 48vw 34vh at 14vw 94%, rgb(11 11 12/0.85), rgb(11 11 12/0.6) 45%, transparent);
+}
+:is([data-s='spam'], [data-s='voice'])::before {
+  background: linear-gradient(90deg, rgb(11 11 12/0.72), rgb(11 11 12/0.6) 24vw, transparent 46vw);
+}
+[data-s='open']::before {
+  background: radial-gradient(ellipse 44vw 30vh at 50% 86%, rgb(11 11 12/0.8), rgb(11 11 12/0.55) 50%, transparent);
+}
+.tall [data-s='hero']::before {
+  background: linear-gradient(transparent 62%, rgb(11 11 12/0.8) 82%);
+}
+.tall :is([data-s='spam'], [data-s='voice'])::before {
+  display: none;
+}
+.tall [data-s='open']::before {
+  background: linear-gradient(transparent 45%, rgb(11 11 12/0.75) 70%);
+}
+.flat section::before,
+.close section::before {
+  display: none;
 }
 /* skills */
 .ph {
@@ -1398,7 +1446,7 @@ dd {
   position: static;
   touch-action: auto;
 }
-.flat :is(canvas, #rail, #tag, #fall, .look, .key, #pull, .yrs) {
+.flat :is(canvas, #pics, #rail, #tag, #fall, .look, .key, #pull, .yrs) {
   display: none;
 }
 .flat main {

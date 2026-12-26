@@ -84,7 +84,7 @@ export const stations = {
     fov: 0.66,
     spot: [1.75, 0.0, 0.75, 1.7],
     sun: [-0.7, 0.6, 0.5],
-    rugs: [{ tex: 'spam', lay: 34, size: [4.4, 2.44], fold: 0.1, seed: 3.3, pile: 0.13, fib: 11 }],
+    rugs: [{ tex: 'spam', lay: 34, lean: [0.4, -0.35], size: [4.4, 2.44], fold: 0.1, seed: 3.3, pile: 0.13, fib: 11 }],
     boxes: [[0, 0, 2.1, 1.1]],
     m: { cam: [1.7, -2.75, 2.5], at: [1.35, -0.42, 0], fov: 0.66 },
   },

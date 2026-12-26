@@ -1,4 +1,5 @@
-import { mk } from './rug.js';
+import { mk, vp } from './rug.js';
+import { pictures, WIDEN, SHAPE } from './pictures.js';
 import { stations, shape, rugsOf, boxesOf, arc, fold, PX } from './scenes.js';
 import { paint } from './nap.js';
 const $ = (s, r = document) => r.querySelector(s),
@@ -122,8 +123,7 @@ let W = 1,
   H = 1,
   mode = 'wide',
   tall = false,
-  q = 1,
-  k = 1,
+  k = 0.66, // size of the light picture used while things move
   R,
   T = {},
   amounts = {},
@@ -145,13 +145,14 @@ let W = 1,
   zoom = 0,
   zoomTo = 0,
   ready = false,
-  sharp = false,
-  idle = 0,
+  tile = 0, // how much of the sharp picture is done
+  fade = 0,
+  still = null, // what the sharp picture shows
+  awake = 0,
   arrive = 0;
 const rv = Object.fromEntries(names.map((n) => [n, 0]));
 const wake = () => {
-  dirty = 3;
-  idle = 0;
+  dirty = 2;
 };
 $('#rail').innerHTML = secs
   .map((s, i) => `<button type="button" aria-label="${s.dataset.n}"><span>${s.dataset.n}</span></button>`)
@@ -175,6 +176,7 @@ function go(n) {
   idx = n;
   tt = calm ? 1 : 0;
   dur = 1.2 + Math.min(0.7, 0.12 * (Math.abs(prev - n) - 1));
+  if (R.soft) dur = 0.78;
   arrive = 0;
   want = 0;
   tag(null);
@@ -337,15 +339,7 @@ addEventListener('keydown', (e) => {
 });
 
 // ---- stage ---------------------------------------------------------------
-const res = (m) => {
-  const w = Math.round(W * m),
-    h = Math.round(H * m);
-  if (cv.width !== w || cv.height !== h) {
-    cv.width = w;
-    cv.height = h;
-  }
-};
-const full = () => Math.min(devicePixelRatio || 1, Math.sqrt(3.4e6 / (W * H)), 2);
+const full = () => Math.min(devicePixelRatio || 1, Math.sqrt(2.6e6 / (W * H)), 2);
 const S = (n) => shape(stations[n], tall, mode === 'short'),
   O = (n) => (tall ? [stations[n].at0[0] * 0.3, stations[n].at0[1] * 1.6] : stations[n].at0);
 const size = () => {
@@ -360,7 +354,8 @@ const size = () => {
   root.classList.toggle('compact', tall && H < 760);
   root.classList.toggle('snug', mode === 'wide' && H < 730);
   root.classList.toggle('huge', mode === 'wide' && H >= 1000 && W >= 1700);
-  q = full() * k;
+  R?.resize(Math.round(W * full()), Math.round(H * full()));
+  still = null;
   fits();
   place();
   wake();
@@ -454,7 +449,7 @@ const camOf = (n) => {
   }
   return C;
 };
-const view = (C) => ({ ...C, m: R.vp(C.cam, C.at, C.up, C.fov, W / H, 0, 0) });
+const view = (C) => ({ ...C, m: vp(C.cam, C.at, C.up, C.fov, W / H, 0, 0) });
 const project = (x, y, z, c = cam) => {
   const m = c.m,
     w = m[3] * x + m[7] * y + m[11] * z + m[15];
@@ -566,6 +561,7 @@ const brush = (cx, cy) => {
   const n = names[idx];
   if (n !== napOf) {
     N.clear();
+    wake();
     napOf = n;
     ptr = null;
     napDirty = true;
@@ -576,11 +572,10 @@ const brush = (cx, cy) => {
     return;
   }
   const rr = clamp((0.42 / h[2].size[0]) * 256 * (zoomTo ? 0.3 : 1), zoomTo ? 2.5 : 7, 26);
-  if (ptr) N.line(ptr[0], ptr[1], h[0], h[1], rr, 0.55);
+  if (ptr && !R.soft) N.line(ptr[0], ptr[1], h[0], h[1], rr, 0.55);
   ptr = h;
   hint = 1;
   napDirty = true;
-  wake();
   return h;
 };
 // what a single knot is
@@ -770,10 +765,45 @@ const drop = (i) => {
 };
 
 // ---- frame ---------------------------------------------------------------
+// the picture that matches what the page shows
+const still1 = (n = names[idx]) =>
+  zoom && S(n).near ? n + '-near' : n === 'projects' ? 'projects-' + sel : n === 'fraud' && !want && arrive ? 'fraud-plain' : n;
+function softly(dt) {
+  if (dirty <= 0 && tt === 1 && zoom === zoomTo) return;
+  dirty--;
+  const here = names[idx];
+  tt = calm ? 1 : Math.min(1, tt + dt / dur);
+  zoom = zoomTo;
+  if (here === 'fraud' && !arrive) arrive = want = 1;
+  amt = want;
+  rv[here] = 1;
+  pulled();
+  cam = view(camOf(here));
+  R.show(still1(), here === shown ? 0 : idx > names.indexOf(shown) ? 1 : -1, calm);
+  shown = here;
+  stick();
+}
+let shown = 'hero';
+const pulled = () => {
+  const b = $('#pull');
+  if ((b.getAttribute('aria-pressed') === 'true') !== !!want) {
+    b.setAttribute('aria-pressed', !!want);
+    b.textContent = want ? 'Hide the frauds' : 'Show the frauds';
+  }
+};
+const zoomOut = (a) => (a >= 1.6 ? 1 : Math.pow(1.6 / a, 0.85));
+const usePictures = () => {
+  R = pictures($('#pics'), zoomOut);
+  cv.hidden = true;
+  R.resize();
+  shown = names[idx];
+  wake();
+};
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - then) / 1000 || 0.016);
+  const dt = Math.min(R.soft ? 0.12 : 0.05, (now - then) / 1000 || 0.016);
   then = now;
+  if (R.soft) return softly(dt);
   const here = names[idx];
   if (intro < 1 && ready) {
     const a = intro * OPEN;
@@ -793,7 +823,6 @@ function frame(now) {
       N.line(...u, ...v, 17, 0.8);
       napDirty = true;
     }
-    wake();
   }
   if (tt < 1) {
     tt = Math.min(1, tt + dt / dur);
@@ -834,28 +863,93 @@ function frame(now) {
   amt = calm ? want : clamp(amt + (Math.sign(want - amt) * dt) / 1.7);
   if (Math.abs(want - amt) < dt / 1.7) amt = want;
   if (amt !== a0) wake();
-  if (amt > 0 && (here === 'fraud' || tt < 1) && !calm) {
-    clock += dt;
-    wake();
-  }
-  const b = $('#pull');
-  if ((b.getAttribute('aria-pressed') === 'true') !== !!want) {
-    b.setAttribute('aria-pressed', !!want);
-    b.textContent = want ? 'Hide the frauds' : 'Show the frauds';
-  }
+  if (amt !== a0 || tt < 1 || now - mouse < 1500) awake = now;
+  const sway = clamp(1 - (now - awake - 4000) / 2500);
+  if (amt > 0 && here === 'fraud' && !calm) clock += dt * sway;
+  pulled();
   if (!R || document.hidden) return;
+  const threads = here === 'fraud' && amt > 0;
   if (dirty > 0) {
     dirty--;
-    sharp = false;
-    res(q);
-  } else {
-    idle += dt;
-    if (sharp || idle < 0.12 || k > 0.99) return;
-    sharp = true;
-    res(full());
+    tile = fade = 0;
+    still = compose(here);
+    if (napDirty) upload();
+    // deep wool takes longer, so its moving picture is a little smaller
+    const deep = ['spam', 'voice'].includes(here) || (tt < 1 && ['spam', 'voice'].includes(names[prev]));
+    size1 = k * (deep ? 0.82 : 1);
+    R.begin(size1);
+    paintAll(still, 0.55, threads || amt > 0);
+    R.show(size1, 0);
+    stick();
+    // keep it smooth on slower machines
+    if (tt < 1 || intro < 1 || (zoom > 0 && zoom < 1)) {
+      gap += (Math.min(dt, 0.05) - gap) * 0.18;
+      if (gap > Math.max(0.0155, beat * 1.3) && k > 0.4 && now - eased > 260) {
+        k = Math.max(0.4, k * (gap > 0.026 ? 0.75 : 0.87));
+        eased = now;
+      } else if (gap > 0.042 && k <= 0.4 && now - eased > 700 && mode === 'wide' && intro === 1 && !(zoom || zoomTo)) usePictures();
+    }
+    return;
   }
+  if (!still) return wake();
+  // how often this screen refreshes, learned while nothing else is going on
+  beat += (dt - beat) * 0.04;
+  // nothing moves: draw the sharp picture a few strips at a time, then fade it in
+  const w = cv.width,
+    h = cv.height;
+  if (tile < TILES) {
+    if (napDirty && !tile) upload();
+    const y = Math.floor((h * tile) / TILES),
+      e = Math.floor((h * ++tile) / TILES);
+    R.begin(1, [0, y, w, e - y]);
+    paintAll(still, 1, false);
+    if (!threads) return;
+  } else if (napDirty) {
+    const b = N.touched();
+    upload();
+    const x = b && region(here, b);
+    if (x) {
+      R.begin(1, x);
+      paintAll(still, 1, false);
+    }
+    if (fade === 1 && !threads) return R.show(size1, 1);
+  }
+  const f0 = fade;
+  if (tile === TILES) fade = calm ? 1 : Math.min(1, fade + dt / 0.16);
+  if (fade === f0 && !(threads && (sway > 0 || f0 !== seenFade))) return;
+  seenFade = fade;
+  R.show(size1, fade);
+  if (threads) raise(still);
+}
+const TILES = 6;
+let size1 = 1,
+  gap = 0.012,
+  beat = 1 / 60,
+  eased = 0,
+  seenFade = -1;
+const upload = () => {
+  R.setNap(N.bytes(), N.w, N.h);
+  N.touched();
+  napDirty = false;
+};
+// the part of the screen that a patch of carpet covers
+const region = (n, [a, b, c, d]) => {
+  const P = [];
+  for (const u of [a, (a + c) / 2, c]) for (const v of [b, (b + d) / 2, d]) P.push(project(...on(n, u, v)));
+  const m = 14,
+    z = cv.width / W,
+    x0 = clamp(Math.min(...P.map((p) => p[0])) - m, 0, W),
+    x1 = clamp(Math.max(...P.map((p) => p[0])) + m, 0, W),
+    y0 = clamp(Math.min(...P.map((p) => p[1])) - m, 0, H),
+    y1 = clamp(Math.max(...P.map((p) => p[1])) + m, 0, H);
+  if (x1 - x0 < 1 || y1 - y0 < 1) return;
+  return [Math.floor(x0 * z), Math.floor((H - y1) * z), Math.ceil((x1 - x0) * z), Math.ceil((y1 - y0) * z)];
+};
+// where everything is right now
+function compose(here) {
   const t = ss(tt),
     B = camOf(here);
+  if (import.meta.env.MODE === 'shots') B.fov = 2 * Math.atan(Math.tan(B.fov / 2) * WIDEN);
   let C = B;
   if (tt < 1 && from) {
     const far = Math.hypot(from.at[0] - B.at[0], from.at[1] - B.at[1]),
@@ -890,7 +984,6 @@ function frame(now) {
     wv = mix(LAND - 0.05 + 0.05 * clamp(s / 1.6), 1.05, ss((s - 1.45) / 2.35));
   }
   cam = view(C);
-  stick();
   // carpets change as you arrive
   const at = (n) => ss(rv[n]),
     st = {
@@ -902,10 +995,6 @@ function frame(now) {
       open: { woven: mix(0.12, 0.47, at('open')) },
       fraud: { amt, dim: 0.72 * ss(amt) * (1 - 0.6 * ss(zoom)), t: 0 },
     };
-  if (napDirty) {
-    R.setNap(N.bytes(), N.w, N.h);
-    napDirty = false;
-  }
   const near = [...new Set([names[Math.max(0, idx - 1)], ...(tt < 1 ? [names[prev]] : []), here])],
     bx = [];
   for (const m of near) {
@@ -922,18 +1011,18 @@ function frame(now) {
     }
     for (const e of b) bx.push([e[0] + o[0], e[1] + o[1], e[2], e[3]]);
   }
-  R.clear(0.012, 0.012, 0.013, 1);
   const f = S(names[prev]),
-    s0 = S(t > 0.5 ? here : names[prev]);
-  R.floor({
-    ...C,
-    boxes: bx.reverse().slice(0, 14),
-    soft: s0.soft ?? 0.35,
-    floorZ: tt < 1 ? mix(f.floorZ ?? -0.14, S(here).floorZ ?? -0.14, t) : (S(here).floorZ ?? -0.14),
-    fogD: 40,
-  });
-  const lay = tall ? 0.8 : 1;
-  for (const m of near) {
+    s0 = S(t > 0.5 ? here : names[prev]),
+    floor = {
+      ...C,
+      boxes: bx.reverse().slice(0, 14),
+      soft: s0.soft ?? 0.35,
+      floorZ: tt < 1 ? mix(f.floorZ ?? -0.14, S(here).floorZ ?? -0.14, t) : (S(here).floorZ ?? -0.14),
+      fogD: 40,
+    },
+    rugs = [];
+  // the carpet in view first, so nothing hidden behind it is drawn
+  for (const m of near.reverse()) {
     const s = S(m),
       o = O(m),
       main = m === here || (m === names[prev] && tt < 1);
@@ -943,33 +1032,31 @@ function frame(now) {
       const of = r.off || [0, 0, 0];
       if (tall && s.rugs === 'proj' && Math.abs(of[0] - px) > 2.6 * Math.max(1, (W / H) * 1.6)) continue;
       const v = {
-        layers:
-          !main || (t < 0.2 && m === here && tt < 1) || (t > 0.85 && m !== here)
-            ? 6
-            : Math.round((r.lay || 14) * lay * (zoom > 0 && m === here ? (zoom < 1 ? 1 : 1.8) : 1)),
         ...C,
         ...r,
         ...(st[m] || {}),
+        lay:
+          !main || (t < 0.2 && m === here && tt < 1) || (t > 0.85 && m !== here)
+            ? 6
+            : (r.lay || 14) * (tall ? 0.8 : 1) * (zoom === 1 && m === here ? 1.8 : 1),
         off: [of[0] + o[0], of[1] + o[1], 0],
         nap: m === napOf,
         fogD: 30,
       };
       if (!r.rollable && m !== 'how' && s.rugs !== 'proj') delete v.roll;
-      R.draw(x, v);
-      if (r.threads && amt > 0) R.threads(x, x.pts, { ...v, t: clock, amt, wd: tall ? 0.009 : 0.0062 });
+      rugs.push([x, v, r.threads]);
     }
   }
-  // keep it smooth on slower machines
-  if (tt < 1 || intro < 1 || (zoom > 0 && zoom < 1)) {
-    if (dt > 0.03) slow++;
-    else slow = Math.max(0, slow - 0.6);
-    if (slow > 10 && k > 0.6) {
-      k = Math.max(0.58, k * 0.87);
-      slow = 0;
-      q = full() * k;
-    }
-  }
+  return { floor, rugs };
 }
+function paintAll({ floor, rugs }, detail, threads) {
+  for (const [x, v] of rugs) R.draw(x, { ...v, lay: v.lay * detail, quick: detail < 1 });
+  R.floor(floor);
+  if (threads) raise({ rugs });
+}
+const raise = ({ rugs }) => {
+  for (const [x, v, th] of rugs) if (th && amt > 0) R.threads(x, x.pts, { ...v, t: clock, amt, wd: tall ? 0.009 : 0.0062 });
+};
 $('#pull').onclick = () => {
   want = want ? 0 : 1;
   arrive = 1;
@@ -1079,11 +1166,13 @@ const urdu = once('urdu', async () => {
 
 // ---- start ---------------------------------------------------------------
 try {
-  const small = Math.min(innerWidth, innerHeight) <= 820;
-  R = mk(cv, { aa: false, nx: small ? 120 : 170, ny: small ? 130 : 170 });
+  R = await mk(cv);
 } catch (e) {
-  console.warn(e);
-  root.classList.add('flat', 'ready');
+  // no graphics chip in use: finished pictures on a computer, a plain page on anything narrow or very low
+  if (innerWidth / innerHeight > 1.28 && innerHeight >= 560) {
+    usePictures();
+    intro = hint = 1;
+  } else root.classList.add('flat', 'ready');
 }
 $('#msg').placeholder = 'Type a message';
 addEventListener('resize', size);
@@ -1125,7 +1214,10 @@ if (!R) {
   const load = async (n) => {
     if (T[n]) return;
     const im = await pic(n);
-    const t = R.tex(await createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+    const t = R.soft
+      ? { w: im.width, h: im.height }
+      : R.tex(await createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+    if (n === 'voice' && !R.soft) R.tops(t, raw(im));
     if (n === 'fraud') {
       const d = raw(im),
         o = [],
@@ -1138,11 +1230,14 @@ if (!R) {
           l.push(x, y);
           o.push((x + 0.5) / im.width, (y + 0.5) / im.height, (j * 0.61803) % 1);
         }
-      t.pts = R.pts(new Float32Array(o));
+      if (!R.soft) t.pts = R.pts(new Float32Array(o));
       t.list = l;
     }
     T[n] = t;
-    for (const m of names) for (const r of rugsOf(S(m), { open })) if (r.tex === n) R.warm(t, { ...r, sun: S(m).sun });
+    if (R.soft) return;
+    for (const m of names)
+      for (const r of rugsOf(S(m), { open }))
+        if (r.tex === n) R.warm(t, { ...r, sun: S(m).sun, height: (a, b) => fold(r, a * r.size[0], b * r.size[1]) });
     wake();
   };
   const amount = async (n) => {
@@ -1153,17 +1248,36 @@ if (!R) {
   const hero = () => (tall ? 'heroP' : 'hero'),
     first =
       { runner: 'runner', fraud: 'fraud', spam: 'spam', voice: 'voice', how: 'gold', time: 'time', open: 'open' }[names[idx]] || hero();
+  if (R.soft) {
+    await R.get(still1());
+    root.classList.add('ready');
+  }
   await load(first);
   await document.fonts?.load('20px Rakkas').catch(() => {});
   ready = true;
   requestAnimationFrame(frame);
-  for (const n of [hero(), 'runner', 'fraud', 'spam', 'voice', ...P.map((_, i) => 'p' + i), 'gold', 'time', 'open']) await load(n);
+  for (const n of R.soft
+    ? ['hero', 'fraud', 'spam', 'voice']
+    : [hero(), 'runner', 'fraud', 'spam', 'voice', ...P.map((_, i) => 'p' + i), 'gold', 'time', 'open'])
+    await load(n);
+  if (R.soft)
+    for (const n of [
+      ...names.map((n) => (n === 'projects' ? 'projects-0' : n)),
+      'hero-near',
+      'fraud-near',
+      'spam-near',
+      'voice-near',
+      'fraud-plain',
+      ...P.map((_, i) => 'projects-' + i),
+    ])
+      await R.get(n);
   await amount(hero());
   spam();
   urdu();
   await amount('fraud');
   // the other shape of the opening carpet, in case the device is turned
   const other = () => {
+    if (R.soft) return;
     load(hero());
     amount(hero());
   };
@@ -1185,6 +1299,26 @@ window.__s = () => ({
   zoom,
   threads: T.fraud?.pts?.n,
   loaded: Object.keys(T).length,
+  soft: !!R?.soft,
   am: Object.keys(amounts),
 });
 window.__go = go;
+// used only to make public/stills, see tools/stills.mjs
+if (import.meta.env.MODE === 'shots')
+  window.__shot = (n, o = {}) => {
+    idx = prev = names.indexOf(n);
+    tt = intro = 1;
+    for (const m of names) rv[m] = 1;
+    zoom = zoomTo = o.near ? 1 : 0;
+    amt = want = o.plain ? 0 : n === 'fraud' ? 1 : 0;
+    sel = o.sel ?? 0;
+    open.forEach((_, i) => (open[i] = i === sel ? 1 : 0));
+    R.resize(2400, 2400 / SHAPE);
+    if (napDirty) upload();
+    const s = compose(n);
+    R.begin(1, [0, 0, 2400, 2400 / SHAPE]);
+    paintAll(s, 1, false);
+    R.show(1, 1);
+    if (amt) raise(s);
+    return cv.toDataURL('image/png');
+  };

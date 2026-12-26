@@ -3,9 +3,18 @@ export const paint = (w, h) => {
   const X = new Float32Array(w * h),
     Y = new Float32Array(w * h),
     D = new Uint8Array(w * h * 4);
+  // the patch touched since it was last asked for, as fractions of the carpet
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1,
+    y1 = -1;
   const dab = (u, v, dx, dy, r, a = 0.5) => {
     const x = u * w,
       y = v * h;
+    x0 = Math.min(x0, x - r);
+    x1 = Math.max(x1, x + r);
+    y0 = Math.min(y0, y - r);
+    y1 = Math.max(y1, y + r);
     for (let j = Math.max(0, Math.ceil(y - r)); j <= Math.min(h - 1, y + r); j++)
       for (let i = Math.max(0, Math.ceil(x - r)); i <= Math.min(w - 1, x + r); i++) {
         const q = Math.hypot(i - x, j - y) / r;
@@ -28,6 +37,12 @@ export const paint = (w, h) => {
     w,
     h,
     line,
+    touched() {
+      const b = x1 < 0 ? null : [x0 / w, y0 / h, x1 / w, y1 / h];
+      x0 = y0 = 1e9;
+      x1 = y1 = -1;
+      return b;
+    },
     path(P, r) {
       for (let i = 1; i < P.length; i++) line(...P[i - 1], ...P[i], r);
     },

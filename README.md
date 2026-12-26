@@ -12,14 +12,15 @@ The site is static, built with Vite, and uses no UI or 3D library. All the main 
 
 ## Code
 
-- `src/rug.js`: WebGL2 renderer. The pile is drawn as stacked layers over a folded or rolled surface.
+- `src/rug.js`: WebGL2 renderer. The pile is a few thin slabs, and the shader steps through each one until it meets a knot.
 - `src/scenes.js`: the shape, camera and light for each page.
 - `src/live.js`: page movement (one scroll moves one page), close-ups, the project list and the two live models.
+- `src/pictures.js`: finished pictures of the same carpets (`public/stills`), for browsers that draw without a graphics chip.
 - `src/lib/spam.ts`: the TF-IDF and linear SVM pipeline from [Email-Spam-Detection](https://github.com/OmerUrRehman/Email-Spam-Detection), exported from scikit-learn.
 - `src/lib/urdu.ts`: a port of the Python converter from Urdu to Roman Urdu used by my voice keyboard.
 - `public/tex`: the carpets. Red is the shade of grey, green is the amount of colour and alpha is the height of the pile. Files ending in `A` hold the payment amount behind each knot.
 
-It draws only when something changes, lowers its resolution on slow devices, removes the movement when reduced motion is requested and shows a plain page when WebGL2 is not available.
+While things move it draws a light picture. When they stop, it draws a sharp one a few strips at a time and then stops drawing. It lowers its resolution on slow devices and removes the movement when reduced motion is requested. Without a graphics chip, computers get the pictures and narrow windows get a plain page.
 
 ## Run it
 
