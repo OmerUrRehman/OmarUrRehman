@@ -5,18 +5,18 @@ export const WIDEN = 1.2,
 export function pictures(host, zoomOut) {
   host.hidden = false;
   const files = new Map();
+  // fetch early, unpack only when it is about to be shown
   const get = (n) => {
     if (!files.has(n)) {
       const im = new Image();
-      im.src = `/stills/${n}.webp`;
-      im.alt = '';
       files.set(
         n,
-        im
-          .decode()
-          .catch(() => {})
-          .then(() => im),
+        new Promise((done) => {
+          im.onload = im.onerror = () => done(im);
+        }),
       );
+      im.alt = '';
+      im.src = `/stills/${n}.webp`;
     }
     return files.get(n);
   };

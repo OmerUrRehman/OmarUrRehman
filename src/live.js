@@ -1192,6 +1192,25 @@ document.fonts?.ready.then(() => {
   place();
   wake();
 });
+window.__s = () => ({
+  idx,
+  name: names[idx],
+  tt,
+  intro,
+  amt,
+  want,
+  k,
+  W,
+  H,
+  mode,
+  sel,
+  zoom,
+  threads: T.fraud?.pts?.n,
+  loaded: Object.keys(T).length,
+  soft: !!R?.soft,
+  am: Object.keys(amounts),
+});
+window.__go = go;
 if (!R) {
   spam();
   urdu();
@@ -1260,6 +1279,12 @@ if (!R) {
     ? ['hero', 'fraud', 'spam', 'voice']
     : [hero(), 'runner', 'fraud', 'spam', 'voice', ...P.map((_, i) => 'p' + i), 'gold', 'time', 'open'])
     await load(n);
+  spam();
+  urdu();
+  // the rest waits while a page is moving
+  const calmly = async () => {
+    while (tt < 1) await new Promise((r) => setTimeout(r, 60));
+  };
   if (R.soft)
     for (const n of [
       ...names.map((n) => (n === 'projects' ? 'projects-0' : n)),
@@ -1269,11 +1294,13 @@ if (!R) {
       'voice-near',
       'fraud-plain',
       ...P.map((_, i) => 'projects-' + i),
-    ])
+    ]) {
+      await calmly();
       await R.get(n);
+    }
+  await calmly();
   await amount(hero());
-  spam();
-  urdu();
+  await calmly();
   await amount('fraud');
   // the other shape of the opening carpet, in case the device is turned
   const other = () => {
@@ -1284,25 +1311,6 @@ if (!R) {
   addEventListener('resize', other);
   other();
 }
-window.__s = () => ({
-  idx,
-  name: names[idx],
-  tt,
-  intro,
-  amt,
-  want,
-  k,
-  W,
-  H,
-  mode,
-  sel,
-  zoom,
-  threads: T.fraud?.pts?.n,
-  loaded: Object.keys(T).length,
-  soft: !!R?.soft,
-  am: Object.keys(amounts),
-});
-window.__go = go;
 // used only to make public/stills, see tools/stills.mjs
 if (import.meta.env.MODE === 'shots')
   window.__shot = (n, o = {}) => {
