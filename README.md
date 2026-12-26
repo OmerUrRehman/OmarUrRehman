@@ -2,20 +2,24 @@
 
 Live at https://omar-ur-rehman-portfolio.vercel.app
 
-A static site built with Vite and TypeScript, with no UI framework. All the text is in `index.html`, so it can be read without JavaScript. Two models run in the browser:
+Each project is shown as a hand-knotted carpet made from its own data. One knot is one real record.
 
-- **Spam filter** (`src/lib/spam.ts`): the TF-IDF and linear SVM pipeline from [Email-Spam-Detection](https://github.com/OmerUrRehman/Email-Spam-Detection), exported from scikit-learn.
-- **Urdu to Roman Urdu converter** (`src/lib/urdu.ts`): a port of the Python converter used by my voice keyboard.
+- **Name and fraud:** card payments from the public dataset of 284,807. Colour and shade show the amount. The raised threads are the 492 frauds.
+- **Spam filter:** the 1,115 messages of the test set, placed by the score the model gave each one. The coloured tufts are its 13 mistakes.
+- **Urdu voice keyboard:** a mel spectrogram of 2.4 seconds from a FLEURS Urdu test clip.
 
-## The 3D scene
+The site is static, built with Vite, and uses no UI or 3D library. All the main text is in `index.html`, so it can be read without JavaScript.
 
-`src/scene` is a small WebGL2 renderer with no 3D library. 2,895 blocks rebuild into a different shape for each project:
+## Code
 
-- **Spam:** the 1,115 messages of the test set, placed by the score the model gave each one (`src/data/spam-test.json`, scores and labels only).
-- **Fraud:** 2,895 payments with 5 frauds, the same rate as the real dataset (492 in 284,807).
-- **Speech:** a 60 by 40 mel spectrogram of 2.4 seconds from a FLEURS Urdu test clip (`src/data/speech.json`).
+- `src/rug.js`: WebGL2 renderer. The pile is drawn as stacked layers over a folded or rolled surface.
+- `src/scenes.js`: the shape, camera and light for each page.
+- `src/live.js`: page movement (one scroll moves one page), close-ups, the project list and the two live models.
+- `src/lib/spam.ts`: the TF-IDF and linear SVM pipeline from [Email-Spam-Detection](https://github.com/OmerUrRehman/Email-Spam-Detection), exported from scikit-learn.
+- `src/lib/urdu.ts`: a port of the Python converter from Urdu to Roman Urdu used by my voice keyboard.
+- `public/tex`: the carpets. Red is the shade of grey, green is the amount of colour and alpha is the height of the pile. Files ending in `A` hold the payment amount behind each knot.
 
-The scene stops when it is off screen, lowers its resolution on slow devices, stays still when reduced motion is requested, and is skipped when WebGL2 is not available.
+It draws only when something changes, lowers its resolution on slow devices, removes the movement when reduced motion is requested and shows a plain page when WebGL2 is not available.
 
 ## Run it
 
@@ -28,6 +32,8 @@ npm run build
 
 `tests/parity.ts` compares both models with their Python originals. Its fixtures contain private test sentences and are not in the repository.
 
+The previous version of this site is saved under the tag `previous-3d-version`.
+
 ## Credits
 
-Speech and word data: Google FLEURS (CC BY 4.0) and Mozilla Common Voice. Spam data: SMS Spam Collection. Fonts: Archivo and Noto Nastaliq Urdu (SIL Open Font License).
+Card payments: Machine Learning Group, ULB. Spam data: SMS Spam Collection. Speech and word data: Google FLEURS (CC BY 4.0) and Mozilla Common Voice. Fonts: Rakkas and Readex Pro (SIL Open Font License).
