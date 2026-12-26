@@ -176,7 +176,6 @@ function go(n) {
   idx = n;
   tt = calm ? 1 : 0;
   dur = 1.2 + Math.min(0.7, 0.12 * (Math.abs(prev - n) - 1));
-  if (R.soft) dur = 0.78;
   arrive = 0;
   want = 0;
   tag(null);
@@ -191,6 +190,7 @@ function go(n) {
 const skip = () => {
   if (intro < 1) {
     intro = 1;
+    R?.settle?.(true);
     $('#fall').replaceChildren();
     root.classList.add('ready');
     wake();
@@ -572,7 +572,16 @@ const brush = (cx, cy) => {
     return;
   }
   const rr = clamp((0.42 / h[2].size[0]) * 256 * (zoomTo ? 0.3 : 1), zoomTo ? 2.5 : 7, 26);
-  if (ptr && !R.soft) N.line(ptr[0], ptr[1], h[0], h[1], rr, 0.55);
+  if (R.soft) {
+    R.settle();
+    if (ptr && !zoomTo) {
+      const [a, c, d, e] = [ptr, h, [h[0] + rr / N.w, h[1]], [h[0], h[1] + rr / N.h]].map((p) => project(...on(n, p[0], p[1]))),
+        x = (h[0] - ptr[0]) * N.w,
+        y = (h[1] - ptr[1]) * N.h,
+        l = Math.hypot(x, y);
+      if (l > 0.05) R.stroke(n, a, c, [Math.hypot(d[0] - c[0], e[0] - c[0]), Math.hypot(d[1] - c[1], e[1] - c[1])], [x / l, y / l]);
+    }
+  } else if (ptr) N.line(ptr[0], ptr[1], h[0], h[1], rr, 0.55);
   ptr = h;
   hint = 1;
   napDirty = true;
@@ -765,24 +774,111 @@ const drop = (i) => {
 };
 
 // ---- frame ---------------------------------------------------------------
+// how far the opening is, and what it lets fall on the way
+const opened = (s) => {
+  const a = intro * OPEN;
+  intro = Math.min(1, s / OPEN);
+  while (fell < PAY.length && s > 0.12 + fell * 0.115) drop(fell++);
+  if ((s > 3.5 && a <= 3.5) || intro === 1) root.classList.add('ready');
+};
 // the picture that matches what the page shows
 const still1 = (n = names[idx]) =>
-  zoom && S(n).near ? n + '-near' : n === 'projects' ? 'projects-' + sel : n === 'fraud' && !want && arrive ? 'fraud-plain' : n;
+  zoomTo && S(n).near ? n + '-near' : n === 'projects' ? 'projects-' + sel : n === 'fraud' && !want && arrive ? 'fraud-plain' : n;
+let waited = 0;
 function softly(dt) {
-  if (dirty <= 0 && tt === 1 && zoom === zoomTo) return;
-  dirty--;
   const here = names[idx];
+  if (intro < 1) {
+    if (!R.playing) return (waited += dt) > 4 ? skip() : 0;
+    cam = view(opening(camOf('hero'))[0]);
+    R.nudge();
+    return opened(R.time);
+  }
+  R.nudge();
+  if (dirty <= 0 && tt === 1 && zoom === zoomTo && !rolling) return;
+  dirty--;
   tt = calm ? 1 : Math.min(1, tt + dt / dur);
-  zoom = zoomTo;
   if (here === 'fraud' && !arrive) arrive = want = 1;
   amt = want;
   rv[here] = 1;
   pulled();
+  const to = still1();
+  if (to !== R.now) {
+    const near = /near/.test(to),
+      was = R.now;
+    let ok = false;
+    if (calm) zoom = zoomTo;
+    else if (here !== shown) {
+      const d = idx - names.indexOf(shown),
+        jump = Math.abs(d) > 1;
+      zoom = 0;
+      rolling = false;
+      open.forEach((_, i) => (open[i] = i === sel ? 1 : 0));
+      ok = R.play((d > 0 ? 'down-' : 'up-') + here, to, shown === 'projects' ? 'projects-0' : shown, {
+        jump,
+        calmAt: here === 'fraud' ? 3.7 : 1e9,
+      });
+      if (!ok) dur = 0.78;
+    } else if (near !== /near/.test(was)) {
+      ok = R.play((near ? 'in-' : 'out-') + here, to, was);
+      if (!ok) zoom = zoomTo;
+    } else if (here === 'fraud') ok = R.play(want ? 'fraud-show' : 'fraud-hide', to, was, { calmAt: want ? 1.75 : 1e9 });
+    else if (here === 'projects' && R.canRoll && R.clips) ok = rolling = true;
+    aheadOf = '';
+    if (!ok) R.show(to, here === shown ? 0 : idx > names.indexOf(shown) ? 1 : -1, calm);
+    shown = here;
+  }
+  if (rolling) {
+    let left = false;
+    open.forEach((v, i) => {
+      open[i] = chase(v, i === sel ? 1 : 0, dt, 5.2);
+      if (Math.abs(open[i] - (i === sel ? 1 : 0)) < 0.004) open[i] = i === sel ? 1 : 0;
+      else left = true;
+    });
+    R.roll(open);
+    if (!left) {
+      rolling = false;
+      R.show(to, 0);
+    }
+  }
+  if (zoom !== zoomTo) {
+    zoom = clamp(zoom + (Math.sign(zoomTo - zoom) * dt) / 1.15);
+    if (Math.abs(zoomTo - zoom) < dt / 1.15) zoom = zoomTo;
+  }
   cam = view(camOf(here));
-  R.show(still1(), here === shown ? 0 : idx > names.indexOf(shown) ? 1 : -1, calm);
-  shown = here;
   stick();
+  if (tt === 1) ahead();
 }
+let rolling = false,
+  aheadOf = '';
+// keep the next movements ready, nearest first
+const ahead = async () => {
+  if (calm || !R.clips || aheadOf === names[idx]) return;
+  const here = (aheadOf = names[idx]),
+    [down, down2, up] = [names[idx + 1], names[idx + 2], names[idx - 1]],
+    list = [
+      down && 'down-' + down,
+      up && 'up-' + up,
+      down2 && 'down-' + down2,
+      ...(here === 'fraud' ? ['fraud-hide', 'fraud-show'] : []),
+      ...(S(here).near ? ['in-' + here, 'out-' + here] : []),
+    ].filter(Boolean);
+  R.keep(list);
+  if (Math.abs(idx - names.indexOf('projects')) > 1) R.rollsAway();
+  for (const [i, n] of list.entries()) {
+    if (i === 3 || i === list.length - 1) await (here === 'projects' ? R.rollsReady() : R.leansReady(here));
+    if (names[idx] !== here) return;
+    await R.prepare(n);
+  }
+};
+// a click on the menu or a dot goes further than one page: get that clip ready while the pointer is on its way
+document.addEventListener('pointerover', (e) => {
+  if (!R?.soft || calm || !R.clips) return;
+  const a = e.target.closest?.('a[href^="#"],#rail button');
+  if (!a) return;
+  const i = a.hash ? pageOf(a.hash.slice(1)) : dots.indexOf(a),
+    d = i - idx;
+  if (i >= 0 && Math.abs(d) > 1) R.prepare((d > 0 ? 'down-' : 'up-') + names[i], 0.5);
+});
 let shown = 'hero';
 const pulled = () => {
   const b = $('#pull');
@@ -800,17 +896,14 @@ const usePictures = () => {
   wake();
 };
 function frame(now) {
+  if (held && now !== held) return;
   requestAnimationFrame(frame);
   const dt = Math.min(R.soft ? 0.12 : 0.05, (now - then) / 1000 || 0.016);
   then = now;
   if (R.soft) return softly(dt);
   const here = names[idx];
   if (intro < 1 && ready) {
-    const a = intro * OPEN;
-    intro = Math.min(1, intro + dt / OPEN);
-    const b = intro * OPEN;
-    while (fell < PAY.length && b > 0.12 + fell * 0.115) drop(fell++);
-    if ((b > 3.5 && a <= 3.5) || intro === 1) root.classList.add('ready');
+    opened(intro * OPEN + dt);
     wake();
   } else if (intro === 1 && hint < 1 && idx === 0) {
     const a = hint;
@@ -867,7 +960,7 @@ function frame(now) {
   const sway = clamp(1 - (now - awake - 4000) / 2500);
   if (amt > 0 && here === 'fraud' && !calm) clock += dt * sway;
   pulled();
-  if (!R || document.hidden) return;
+  if (held || !R || document.hidden) return;
   const threads = here === 'fraud' && amt > 0;
   if (dirty > 0) {
     dirty--;
@@ -921,6 +1014,7 @@ function frame(now) {
   R.show(size1, fade);
   if (threads) raise(still);
 }
+let held = 0; // only while clips are being recorded
 const TILES = 6;
 let size1 = 1,
   gap = 0.012,
@@ -945,11 +1039,30 @@ const region = (n, [a, b, c, d]) => {
   if (x1 - x0 < 1 || y1 - y0 < 1) return;
   return [Math.floor(x0 * z), Math.floor((H - y1) * z), Math.ceil((x1 - x0) * z), Math.ceil((y1 - y0) * z)];
 };
+// the opening starts close to the wool being made, then moves back
+const opening = (B) => {
+  const s = intro * OPEN,
+    z = ss((s - 1.5) / 2.5),
+    e = on('hero', 0.5, LAND),
+    d = tall ? 0.95 : 0.8;
+  return [
+    {
+      ...B,
+      cam: mixv([e[0] - 0.12 + s * 0.02, e[1] - 0.74 * d, e[2] + 0.72 * d], B.cam, z),
+      at: mixv(e, B.at, z),
+      up: mixv([0, 1, 0], B.up, z),
+      fov: mix(import.meta.env.MODE === 'shots' ? widen(0.7) : R.soft ? fit(0.7) : 0.7, B.fov, z),
+      spot: mixv([e[0], e[1], 1.5, 2.6], B.spot, z),
+    },
+    mix(LAND - 0.05 + 0.05 * clamp(s / 1.6), 1.05, ss((s - 1.45) / 2.35)),
+  ];
+};
+const widen = (f) => 2 * Math.atan(Math.tan(f / 2) * WIDEN);
 // where everything is right now
 function compose(here) {
   const t = ss(tt),
     B = camOf(here);
-  if (import.meta.env.MODE === 'shots') B.fov = 2 * Math.atan(Math.tan(B.fov / 2) * WIDEN);
+  if (import.meta.env.MODE === 'shots') B.fov = widen(B.fov);
   let C = B;
   if (tt < 1 && from) {
     const far = Math.hypot(from.at[0] - B.at[0], from.at[1] - B.at[1]),
@@ -968,21 +1081,7 @@ function compose(here) {
     C.spot[2] += l * 1.4;
   }
   let wv = 1.05;
-  if (intro < 1) {
-    const s = intro * OPEN,
-      z = ss((s - 1.5) / 2.5),
-      e = on('hero', 0.5, LAND),
-      d = tall ? 0.95 : 0.8;
-    C = {
-      ...B,
-      cam: mixv([e[0] - 0.12 + s * 0.02, e[1] - 0.74 * d, e[2] + 0.72 * d], B.cam, z),
-      at: mixv(e, B.at, z),
-      up: mixv([0, 1, 0], B.up, z),
-      fov: mix(0.7, B.fov, z),
-      spot: mixv([e[0], e[1], 1.5, 2.6], B.spot, z),
-    };
-    wv = mix(LAND - 0.05 + 0.05 * clamp(s / 1.6), 1.05, ss((s - 1.45) / 2.35));
-  }
+  if (intro < 1) [C, wv] = opening(B);
   cam = view(C);
   // carpets change as you arrive
   const at = (n) => ss(rv[n]),
@@ -1171,7 +1270,8 @@ try {
   // no graphics chip in use: finished pictures on a computer, a plain page on anything narrow or very low
   if (innerWidth / innerHeight > 1.28 && innerHeight >= 560) {
     usePictures();
-    intro = hint = 1;
+    hint = 1;
+    if (!R.clips) intro = 1;
   } else root.classList.add('flat', 'ready');
 }
 $('#msg').placeholder = 'Type a message';
@@ -1208,6 +1308,8 @@ window.__s = () => ({
   threads: T.fraud?.pts?.n,
   loaded: Object.keys(T).length,
   soft: !!R?.soft,
+  pic: R?.now,
+  playing: !!R?.playing,
   am: Object.keys(amounts),
 });
 window.__go = go;
@@ -1268,13 +1370,20 @@ if (!R) {
     first =
       { runner: 'runner', fraud: 'fraud', spam: 'spam', voice: 'voice', how: 'gold', time: 'time', open: 'open' }[names[idx]] || hero();
   if (R.soft) {
-    await R.get(still1());
-    root.classList.add('ready');
+    if (intro < 1) {
+      R.prepare('intro', 0, true);
+      await R.get('intro');
+      R.show('intro', 0);
+    } else {
+      await R.get(still1());
+      root.classList.add('ready');
+    }
   }
   await load(first);
   await document.fonts?.load('20px Rakkas').catch(() => {});
   ready = true;
   requestAnimationFrame(frame);
+  if (R.soft && intro < 1) R.prepare('intro').then((ok) => (ok && intro < 1 && R.play('intro', 'hero', 'intro')) || skip());
   for (const n of R.soft
     ? ['hero', 'fraud', 'spam', 'voice']
     : [hero(), 'runner', 'fraud', 'spam', 'voice', ...P.map((_, i) => 'p' + i), 'gold', 'time', 'open'])
@@ -1286,17 +1395,9 @@ if (!R) {
     while (tt < 1) await new Promise((r) => setTimeout(r, 60));
   };
   if (R.soft)
-    for (const n of [
-      ...names.map((n) => (n === 'projects' ? 'projects-0' : n)),
-      'hero-near',
-      'fraud-near',
-      'spam-near',
-      'voice-near',
-      'fraud-plain',
-      ...P.map((_, i) => 'projects-' + i),
-    ]) {
+    for (const n of names) {
       await calmly();
-      await R.get(n);
+      await R.get(n === 'projects' ? 'projects-0' : n);
     }
   await calmly();
   await amount(hero());
@@ -1311,22 +1412,93 @@ if (!R) {
   addEventListener('resize', other);
   other();
 }
-// used only to make public/stills, see tools/stills.mjs
-if (import.meta.env.MODE === 'shots')
-  window.__shot = (n, o = {}) => {
-    idx = prev = names.indexOf(n);
-    tt = intro = 1;
-    for (const m of names) rv[m] = 1;
-    zoom = zoomTo = o.near ? 1 : 0;
-    amt = want = o.plain ? 0 : n === 'fraud' ? 1 : 0;
-    sel = o.sel ?? 0;
-    open.forEach((_, i) => (open[i] = i === sel ? 1 : 0));
-    R.resize(2400, 2400 / SHAPE);
+// used only to make public/stills and public/clips, see tools/record.mjs
+if (import.meta.env.MODE === 'shots') {
+  const out = document.createElement('canvas'),
+    o2 = out.getContext('2d', { alpha: false });
+  const draw = (w, w2) => {
+    R.resize(w, w / SHAPE);
     if (napDirty) upload();
-    const s = compose(n);
-    R.begin(1, [0, 0, 2400, 2400 / SHAPE]);
+    const s = compose(names[idx]);
+    R.begin(1, [0, 0, w, w / SHAPE]);
     paintAll(s, 1, false);
     R.show(1, 1);
     if (amt) raise(s);
-    return cv.toDataURL('image/png');
+    if (!w2) return cv.toDataURL('image/png');
+    out.width = w2;
+    out.height = w2 / SHAPE;
+    o2.imageSmoothingQuality = 'high';
+    o2.drawImage(cv, 0, 0, w2, w2 / SHAPE);
+    return out.toDataURL('image/jpeg', 0.96);
   };
+  const rest = (n, o = {}) => {
+    held = 1;
+    idx = prev = names.indexOf(n);
+    tt = intro = hint = arrive = 1;
+    for (const m of names) rv[m] = 1;
+    zoom = zoomTo = o.near ? 1 : 0;
+    amt = want = o.plain ? 0 : n === 'fraud' ? 1 : 0;
+    clock = 0;
+    sel = o.sel ?? 0;
+    open.forEach((_, i) => (open[i] = o.all ?? (i === sel ? 1 : 0)));
+    // the stroke left by the opening
+    N.clear();
+    if (o.lean) N.lay(...o.lean);
+    else if (n === 'hero') {
+      const A = arc(0.52, 1.02, 0.5, -2.75, -0.4, 40, 1.2);
+      for (let i = 1; i < 41; i++) N.line(...A[i - 1], ...A[i], 17, 0.8);
+    }
+    napOf = o.lean ? n : 'hero';
+    napDirty = true;
+  };
+  // where the space of each project carpet begins and ends in a picture of 1600 by 800
+  window.__lanes = () => {
+    rest('projects');
+    draw(400);
+    const o = O('projects');
+    return Array.from({ length: 9 }, (_, i) =>
+      [1.3, -1.45].flatMap((y) => project(o[0] + (i - 4) * PX, o[1] + y, 0.13).map((v, k) => (v / (k ? H : W)) * (k ? 800 : 1600))),
+    );
+  };
+  let at = 0;
+  const step = (dt) => {
+    held = (held || 0) + dt * 1000;
+    then = held - dt * 1000;
+    frame(held);
+    at += dt;
+  };
+  window.__shot = (n, o) => {
+    rest(n, o);
+    return draw(2400);
+  };
+  // start a movement, then ask for its pictures one by one
+  window.__begin = (kind, a, b) => {
+    at = 0;
+    if (kind === 'intro') {
+      rest('hero');
+      N.clear();
+      intro = hint = fell = 0;
+      ready = true;
+    } else if (kind === 'go') {
+      rest(a);
+      draw(400);
+      go(names.indexOf(b));
+      if (idx) rv[names[idx - 1]] = 1;
+    } else if (kind === 'near') {
+      rest(a, { near: b });
+      draw(400);
+      zoomTo = b ? 0 : 1;
+    } else if (kind === 'fraud') {
+      rest('fraud', { plain: b });
+      want = b ? 1 : 0;
+    }
+  };
+  // threads sway out and come back to where the finished picture has them
+  window.__next = (dt, w, w2) => {
+    const d = draw(w, w2);
+    step(dt);
+    const s = names[idx] === 'fraud' && want ? clamp((at - (tt === 1 && prev === idx ? 0 : 1.93)) / 6) : 0;
+    clock = 2.2 * (1 - Math.cos(2 * Math.PI * s)) * 0.5;
+    return d;
+  };
+}

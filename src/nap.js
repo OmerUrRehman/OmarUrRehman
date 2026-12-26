@@ -46,6 +46,10 @@ export const paint = (w, h) => {
     path(P, r) {
       for (let i = 1; i < P.length; i++) line(...P[i - 1], ...P[i], r);
     },
+    lay(x, y) {
+      X.fill(x);
+      Y.fill(y);
+    },
     clear() {
       X.fill(0);
       Y.fill(0);

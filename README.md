@@ -15,12 +15,13 @@ The site is static, built with Vite, and uses no UI or 3D library. All the main 
 - `src/rug.js`: WebGL2 renderer. The pile is a few thin slabs, and the shader steps through each one until it meets a knot.
 - `src/scenes.js`: the shape, camera and light for each page.
 - `src/live.js`: page movement (one scroll moves one page), close-ups, the project list and the two live models.
-- `src/pictures.js`: finished pictures of the same carpets (`public/stills`), for browsers that draw without a graphics chip.
+- `src/pictures.js`: the same carpets as recorded clips (`public/clips`) and finished pictures (`public/stills`), for browsers that draw without a graphics chip.
+- `tools/record.mjs` and `tools/encode.py`: make those clips and pictures from the live carpets. Run them again after changing a carpet or a camera.
 - `src/lib/spam.ts`: the TF-IDF and linear SVM pipeline from [Email-Spam-Detection](https://github.com/OmerUrRehman/Email-Spam-Detection), exported from scikit-learn.
 - `src/lib/urdu.ts`: a port of the Python converter from Urdu to Roman Urdu used by my voice keyboard.
 - `public/tex`: the carpets. Red is the shade of grey, green is the amount of colour and alpha is the height of the pile. Files ending in `A` hold the payment amount behind each knot.
 
-While things move it draws a light picture. When they stop, it draws a sharp one a few strips at a time and then stops drawing. It lowers its resolution on slow devices and removes the movement when reduced motion is requested. Without a graphics chip, computers get the pictures and narrow windows get a plain page.
+While things move it draws a light picture. When they stop, it draws a sharp one a few strips at a time and then stops drawing. It lowers its resolution on slow devices and removes the movement when reduced motion is requested. Without a graphics chip, computers play the recorded clips, or slide between pictures if even that is too slow, and narrow windows get a plain page.
 
 ## Run it
 
